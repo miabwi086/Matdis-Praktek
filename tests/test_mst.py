@@ -17,7 +17,7 @@ from algorithms.registry import AlgorithmRegistry
 from algorithms.spanning_tree.static_kruskal import StaticKruskal
 from algorithms.spanning_tree.static_prim import StaticPrim
 from cases.scenario_loader import ScenarioLoader
-from config.settings import CASES_DIR, SCENARIO_FILE_PATTERNS
+from config.settings import BASE_DIR, CASES_DIR, SCENARIO_FILE_PATTERNS
 from core.graph_model import SpatialGraphModel
 
 ALGORITHMS = [("kruskal", StaticKruskal), ("prim", StaticPrim)]
@@ -25,6 +25,8 @@ MST_KEYS = {"spanning_tree", "static_kruskal", "static_prim", "prim"}
 
 CASE_09 = CASES_DIR / "case_09_kebocoran_gas.yaml"
 ADVANCED_MST = CASES_DIR / "advanced" / "case_04_mst_sensor_mesh.yaml"
+
+TABEL_EDGE = BASE_DIR / "docs" / "tabel_edge.md"
 
 CASE_09_NODES = 22
 CASE_09_MST_EDGES = 21
@@ -133,6 +135,32 @@ def test_kasus_9_22_node_21_edge_total_36(name, cls):
     assert solver.graph.number_of_nodes() == CASE_09_NODES
     assert len(edges) == CASE_09_MST_EDGES
     assert total == pytest.approx(CASE_09_TOTAL)
+
+
+def _edge_set(edges) -> set:
+    return {tuple(sorted((u, v))) for u, v, _ in edges}
+
+
+def _edges_ya_dari_tabel() -> set:
+    """Baca kolom 'masuk MST' = ya dari docs/tabel_edge.md (acuan kontrak bagian 5)."""
+    result = set()
+    for line in TABEL_EDGE.read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 4 and cells[0].isdigit() and cells[1].isdigit():
+            if cells[3].lower() == "ya":
+                result.add(tuple(sorted((int(cells[0]), int(cells[1])))))
+    return result
+
+
+def test_kasus_9_pohon_kruskal_sama_prim_sama_tabel_a():
+    """Dengan aturan seri kontrak, MST Kasus 9 unik: ketiganya harus identik."""
+    _, edges_kruskal, _ = _run(StaticKruskal, CASE_09)
+    _, edges_prim, _ = _run(StaticPrim, CASE_09)
+    acuan = _edges_ya_dari_tabel()
+
+    assert len(acuan) == CASE_09_MST_EDGES, "tabel_edge.md: jumlah edge 'ya' != 21"
+    assert _edge_set(edges_kruskal) == acuan, "Kruskal != tabel_edge.md"
+    assert _edge_set(edges_prim) == acuan, "Prim != tabel_edge.md"
 
 
 # --------------------------------------------------------------------------

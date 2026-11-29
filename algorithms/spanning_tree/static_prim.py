@@ -41,7 +41,8 @@ class StaticPrim(BaseGraphAlgorithm):
             (float(data.get("weight", 1.0)), u, v)
             for u, v, data in undirected.edges(data=True)
         ]
-        edges.sort(key=lambda x: x[0])
+        # Aturan seri kontrak: (bobot, min(u, v), max(u, v))
+        edges.sort(key=lambda x: (x[0], min(x[1], x[2]), max(x[1], x[2])))
 
         self.log_step(
             event_type="INITIALIZATION",
@@ -53,7 +54,7 @@ class StaticPrim(BaseGraphAlgorithm):
         )
 
         visited = {start_node}
-        tie_breaker = count()  # supaya heap tidak pernah membandingkan node
+        tie_breaker = count()  # pengaman terakhir: heap tidak pernah membandingkan node
         heap = []
 
         def push_frontier(u):
@@ -62,12 +63,15 @@ class StaticPrim(BaseGraphAlgorithm):
             for v, data in undirected[u].items():
                 if v not in visited:
                     weight = float(data.get("weight", 1.0))
-                    heapq.heappush(heap, (weight, next(tie_breaker), u, v))
+                    heapq.heappush(
+                        heap,
+                        (weight, min(u, v), max(u, v), next(tie_breaker), u, v),
+                    )
 
         push_frontier(start_node)
 
         while heap:
-            weight, _, u, v = heapq.heappop(heap)
+            weight, _, _, _, u, v = heapq.heappop(heap)
 
             if v in visited:
                 # Ujung lain sudah masuk pohon lewat jalur lain -> akan jadi siklus.

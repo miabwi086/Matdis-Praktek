@@ -13,9 +13,21 @@ class SimpleGraphVisualizer:
             self.pos = nx.spring_layout(graph)
 
     def draw_snapshot(
-        self, title: str, active_path=None, highlighted_edge=None
+        self,
+        title: str,
+        active_path=None,
+        highlighted_edge=None,
+        active_edges=None,
     ):
-        """Menggambar snapshot kondisi graf saat ini."""
+        """Menggambar snapshot kondisi graf saat ini.
+
+        Parameters
+        ----------
+        active_edges : list of tuple, optional
+            Daftar edge MST (u, v) yang digambar merah tebal. Digunakan saat
+            hasil algoritma adalah spanning tree (daftar edge) bukan rute
+            (daftar node).
+        """
         plt.figure(figsize=(8, 5))
         plt.title(title, fontsize=12, fontweight="bold")
 
@@ -76,6 +88,18 @@ class SimpleGraphVisualizer:
                 width=4,
                 arrows=True,
                 arrowsize=20,
+            )
+
+        # 5. Highlight Edge MST (Warna Merah Tebal) — untuk hasil spanning tree
+        if active_edges:
+            mst_edge_list = [tuple(e) for e in active_edges]
+            nx.draw_networkx_edges(
+                self.graph,
+                self.pos,
+                edgelist=mst_edge_list,
+                edge_color="red",
+                width=4,
+                arrows=False,
             )
 
         plt.axis("off")

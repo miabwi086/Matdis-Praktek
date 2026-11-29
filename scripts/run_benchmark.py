@@ -65,20 +65,30 @@ def main(argv: Optional[List[str]] = None) -> None:
                 "case": result.metadata.get("case_id", yaml_path.stem),
                 "algorithm": result.algorithm_name,
                 "steps": solver.step_count,
+                "edges": len(result.initial_path)
+                if isinstance(result.initial_path, list)
+                and result.initial_path
+                and isinstance(result.initial_path[0], (tuple, list))
+                else 0,
+                "total_weight": result.initial_cost,
                 "initial_ms": result.initial_elapsed_ms,
                 "reroute_ms": sum(r.elapsed_ms for r in result.reroutes),
             }
         )
 
     print("\n------------------------- BENCHMARK RESULTS -------------------------")
-    print(f" {'Case':<30} {'Algorithm':<18} {'Steps':>6} {'Init (ms)':>12} {'Reroute (ms)':>14}")
-    print(" " + "-" * 83)
+    print(
+        f" {'Case':<26} {'Algorithm':<18} {'Steps':>6} {'Edges':>6} {'TotalW':>8} "
+        f"{'Init (ms)':>12} {'Reroute (ms)':>14}"
+    )
+    print(" " + "-" * 99)
     for row in rows:
         print(
-            f" {row['case']:<30} {row['algorithm']:<18} {row['steps']:>6} "
+            f" {row['case']:<26} {row['algorithm']:<18} {row['steps']:>6} "
+            f"{row['edges']:>6} {row['total_weight']:>8.2f} "
             f"{row['initial_ms']:>12.4f} {row['reroute_ms']:>14.4f}"
         )
-    print(" " + "-" * 83)
+    print(" " + "-" * 99)
     print(f" Total scenario: {len(rows)}")
     print("----------------------------------------------------------------------")
 

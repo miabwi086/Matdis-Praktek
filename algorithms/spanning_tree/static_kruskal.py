@@ -1,9 +1,12 @@
 from core.base_algorithm import BaseGraphAlgorithm
 from core.graph_model import SpatialGraphModel
+from algorithms.registry import AlgorithmRegistry
 
 
 class StaticKruskal(BaseGraphAlgorithm):
     """Algoritma Dasar Minimum Spanning Tree (Kruskal's Algorithm)."""
+
+    SUPPORTED_EVENT_TYPES = frozenset({"DYNAMIC_EDGE_WEIGHT"})
 
     def __init__(self, model: SpatialGraphModel):
         super().__init__(model)
@@ -30,7 +33,7 @@ class StaticKruskal(BaseGraphAlgorithm):
             return True
         return False
 
-    def run(self) -> tuple[list, float]:
+    def run(self, start_node: int, goal_node: int) -> tuple[list, float]:
         mst_edges = []
         total_cost = 0.0
 
@@ -72,5 +75,39 @@ class StaticKruskal(BaseGraphAlgorithm):
                         "total_cost": total_cost,
                     },
                 )
+            else:
+                # Edge ditolak karena akan membentuk siklus (CYCLE)
+                self.log_step(
+                    event_type="EDGE_REJECTED",
+                    state_mutations={
+                        "rejected_edge": [u, v],
+                        "weight": weight,
+                        "reason": "CYCLE",
+                    },
+                )
 
         return mst_edges, total_cost
+
+    def handle_dynamic_event(self, event_data: dict):
+        edge = event_data["edge"]
+        new_weight = event_data["new_weight"]
+        old_weight = self.graph[edge[0]][edge[1]].get("weight", 1)
+
+        # Mutation pada Graf
+        self.graph[edge[0]][edge[1]]["weight"] = new_weight
+
+        # LOG: Dynamic Event Injection
+        self.log_step(
+            event_type="UPDATE_WEIGHT_EVENT",
+            state_mutations={
+                "target_edge": list(edge),
+                "old_weight": old_weight,
+                "new_weight": new_weight,
+            },
+        )
+
+        return self.run(event_data["start"], event_data["goal"])
+
+
+AlgorithmRegistry.register("static_kruskal", StaticKruskal)
+AlgorithmRegistry.register_alias("spanning_tree", "static_kruskal")

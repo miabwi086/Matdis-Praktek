@@ -23,29 +23,65 @@ class ConsoleReportObserver(SimulationObserver):
         )
 
 
+def _is_mst_edges(path) -> bool:
+    """True jika hasil algoritma berupa daftar edge MST (tuple) bukan daftar node."""
+    if not isinstance(path, list) or len(path) == 0:
+        return False
+    first = path[0]
+    return isinstance(first, (tuple, list)) and len(first) >= 2
+
+
+def _edge_pairs(path) -> list:
+    """Ubah daftar edge (u, v, w) atau (u, v) menjadi daftar pasangan (u, v)."""
+    pairs = []
+    for item in path:
+        if isinstance(item, (tuple, list)) and len(item) >= 2:
+            pairs.append((item[0], item[1]))
+    return pairs
+
+
 class VisualizerSnapshotObserver(SimulationObserver):
 
     def __init__(self, graph: Any):
         self.visualizer = SimpleGraphVisualizer(graph)
 
     def on_initial_route(self, result: SimulationResult) -> None:
-        self.visualizer.draw_snapshot(
-            title=(
-                f"Kondisi Normal - {result.metadata['title']}\n"
-                f"Rute Awal: {result.initial_path} (Cost: {result.initial_cost})"
-            ),
-            active_path=result.initial_path,
-        )
+        if _is_mst_edges(result.initial_path):
+            self.visualizer.draw_snapshot(
+                title=(
+                    f"Kondisi Normal - {result.metadata['title']}\n"
+                    f"MST Total Cost: {result.initial_cost}"
+                ),
+                active_edges=_edge_pairs(result.initial_path),
+            )
+        else:
+            self.visualizer.draw_snapshot(
+                title=(
+                    f"Kondisi Normal - {result.metadata['title']}\n"
+                    f"Rute Awal: {result.initial_path} (Cost: {result.initial_cost})"
+                ),
+                active_path=result.initial_path,
+            )
 
     def on_reroute(self, result: SimulationResult, reroute: RerouteResult) -> None:
-        self.visualizer.draw_snapshot(
-            title=(
-                f"Event: {reroute.description}\n"
-                f"Rute Baru: {reroute.path} (Cost: {reroute.cost})"
-            ),
-            active_path=reroute.path,
-            highlighted_edge=reroute.target_edge,
-        )
+        if _is_mst_edges(reroute.path):
+            self.visualizer.draw_snapshot(
+                title=(
+                    f"Event: {reroute.description}\n"
+                    f"MST Baru Total Cost: {reroute.cost}"
+                ),
+                active_edges=_edge_pairs(reroute.path),
+                highlighted_edge=reroute.target_edge,
+            )
+        else:
+            self.visualizer.draw_snapshot(
+                title=(
+                    f"Event: {reroute.description}\n"
+                    f"Rute Baru: {reroute.path} (Cost: {reroute.cost})"
+                ),
+                active_path=reroute.path,
+                highlighted_edge=reroute.target_edge,
+            )
 
 
 class TraceExportObserver(SimulationObserver):

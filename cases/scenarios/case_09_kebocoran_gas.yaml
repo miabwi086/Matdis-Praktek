@@ -1,56 +1,181 @@
 case_id: "case_09_kebocoran_gas"
-title: "Jaringan Sensor Darurat: Kebocoran Tabung Gas Elpiji Kompleks"
-description: "Skenario N=5 berbasis Minimum Spanning Tree (MST). Kebocoran gas elpiji di area dapur utama mengharuskan pengikatan jaringan sensor deteksi gas darurat antar pos pantau dengan panjang kabel/jarak komunikasi minimum."
+title: "Penanganan Kebocoran Gas Rungkut (Minimum Spanning Tree)"
+description: "Pemetaan jaringan pipa gas di kawasan Rungkut (22 persimpangan, 34 segmen pipa) dengan bobot skor risiko usia pipa (1-5) untuk menentukan pohon rentang minimum (MST) dari titik semburan (node 1)."
 
 nodes:
-  - id: 0
-    label: "Panel Monitoring Pusat (Master Gateway)"
-    pos: [0.0, 0.0]
   - id: 1
-    label: "Pos Sensor Dapur Utama"
-    pos: [6.0, 5.0]
+    label: "titik semburan (jembatan Jl. Rungkut Madya, Kali Kebon Agung)"
+    pos: [9.55, 3.12]
   - id: 2
-    label: "Pos Sensor Gudang Tabung"
-    pos: [6.0, -5.0]
+    label: "Zamhuri x Rungkut Madya"
+    pos: [2.65, 3.25]
   - id: 3
-    label: "Pos Sensor Kantin Belakang"
-    pos: [12.0, 0.0]
+    label: "Asri Barat VII x Rungkut Madya"
+    pos: [4.28, 3.27]
   - id: 4
-    label: "Pos Sensor Area Evakuasi Luar (Goal Node)"
-    pos: [18.0, 0.0]
+    label: "Rungkut Asri x Rungkut Madya"
+    pos: [8.65, 3.19]
+  - id: 5
+    label: "Asri Tengah x Rungkut Madya"
+    pos: [10.69, 3.07]
+  - id: 6
+    label: "ujung timur (area McDonald's)"
+    pos: [12.51, 3.04]
+  - id: 7
+    label: "Raya Rungkut Mapan x Mapan Utara"
+    pos: [9.57, 2.69]
+  - id: 8
+    label: "Asri Barat VII x Mapan Utara"
+    pos: [4.25, 2.91]
+  - id: 9
+    label: "Asri Barat VII x Asri Barat XIV"
+    pos: [4.28, 4.43]
+  - id: 10
+    label: "Rungkut Asri x Asri Barat XIV"
+    pos: [8.64, 4.35]
+  - id: 11
+    label: "Asri Tengah x Asri Tengah VI"
+    pos: [10.68, 4.28]
+  - id: 12
+    label: "Asri Barat VII x Asri Barat XII"
+    pos: [4.27, 5.98]
+  - id: 13
+    label: "Rungkut Asri x Asri Barat XII"
+    pos: [8.64, 5.94]
+  - id: 14
+    label: "Asri Tengah x Asri Tengah V"
+    pos: [10.68, 4.97]
+  - id: 15
+    label: "Raya Mapan x Mapan Barat II"
+    pos: [9.57, 2.08]
+  - id: 16
+    label: "Asri Barat VII x Mapan Barat II"
+    pos: [4.25, 2.16]
+  - id: 17
+    label: "Raya Mapan x Mapan Barat III"
+    pos: [9.57, 1.42]
+  - id: 18
+    label: "Asri Barat VII x Mapan Barat III"
+    pos: [4.25, 1.47]
+  - id: 19
+    label: "Mapan Tengah x Mapan Tengah II"
+    pos: [10.69, 1.73]
+  - id: 20
+    label: "Mapan Tengah x Mapan Tengah III"
+    pos: [10.69, 1.14]
+  - id: 21
+    label: "Raya Mapan x Mapan Barat IV"
+    pos: [9.57, 0.73]
+  - id: 22
+    label: "Asri Barat VII x Mapan Barat IV"
+    pos: [4.25, 0.79]
 
 edges:
-  - from: 0
-    to: 1
-    weight: 8.0
-    capacity: 10.0
-  - from: 0
-    to: 2
-    weight: 10.0
-    capacity: 10.0
-  - from: 1
-    to: 2
-    weight: 4.0
-    capacity: 5.0
-  - from: 1
+  - from: 12
+    to: 13
+    weight: 1
+  - from: 12
+    to: 9
+    weight: 2
+  - from: 9
     to: 3
-    weight: 6.0
-    capacity: 8.0
+    weight: 2
   - from: 2
     to: 3
-    weight: 5.0
-    capacity: 8.0
+    weight: 3
+  - from: 13
+    to: 10
+    weight: 2
+  - from: 10
+    to: 4
+    weight: 2
+  - from: 10
+    to: 11
+    weight: 2
+  - from: 10
+    to: 1
+    weight: 2
+  - from: 11
+    to: 14
+    weight: 2
+  - from: 11
+    to: 5
+    weight: 2
+  - from: 5
+    to: 6
+    weight: 3
+  - from: 5
+    to: 19
+    weight: 2
+  - from: 1
+    to: 5
+    weight: 5
+  - from: 1
+    to: 4
+    weight: 5
+  - from: 1
+    to: 7
+    weight: 5
+  - from: 8
+    to: 16
+    weight: 1
+  - from: 16
+    to: 18
+    weight: 1
+  - from: 18
+    to: 22
+    weight: 1
+  - from: 16
+    to: 15
+    weight: 1
+  - from: 18
+    to: 17
+    weight: 1
+  - from: 17
+    to: 20
+    weight: 1
+  - from: 20
+    to: 21
+    weight: 1
+  - from: 19
+    to: 20
+    weight: 1
+  - from: 7
+    to: 15
+    weight: 3
+  - from: 13
+    to: 14
+    weight: 2
+  - from: 9
+    to: 10
+    weight: 2
   - from: 3
     to: 4
-    weight: 7.0
-    capacity: 12.0
+    weight: 3
+  - from: 8
+    to: 7
+    weight: 3
+  - from: 4
+    to: 7
+    weight: 3
+  - from: 7
+    to: 19
+    weight: 4
+  - from: 15
+    to: 19
+    weight: 2
+  - from: 22
+    to: 21
+    weight: 1
+  - from: 15
+    to: 17
+    weight: 3
+  - from: 17
+    to: 21
+    weight: 3
 
 execution_plan:
-  start_node: 0
-  goal_node: 4
-  events:
-    - step: 1
-      type: "DYNAMIC_EDGE_WEIGHT"
-      target_edge: [0, 1]
-      new_weight: 50.0
-      description: "Kebocoran Gas Elpiji tebal merusak jalur kabel utama (Edge 0 -> 1), algoritma MST harus mencari topologi pohon jaringan minimum baru!"
+  start_node: 1
+  goal_node: 6
+  algorithm: spanning_tree
+  events: []

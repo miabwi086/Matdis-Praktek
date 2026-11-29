@@ -388,12 +388,12 @@
           ],
           [
             17,
-            20,
+            18,
             1.0
           ],
           [
             17,
-            18,
+            20,
             1.0
           ],
           [
@@ -433,12 +433,12 @@
           ],
           [
             5,
-            19,
+            11,
             2.0
           ],
           [
             5,
-            11,
+            19,
             2.0
           ],
           [
@@ -498,12 +498,12 @@
           ],
           [
             7,
-            15,
+            8,
             3.0
           ],
           [
             7,
-            8,
+            15,
             3.0
           ],
           [
@@ -523,12 +523,12 @@
           ],
           [
             1,
-            5,
+            4,
             5.0
           ],
           [
             1,
-            4,
+            5,
             5.0
           ],
           [
@@ -558,7 +558,7 @@
       "mutations": {
         "added_edge": [
           10,
-          9
+          4
         ],
         "weight": 2.0,
         "current_mst_count": 2,
@@ -571,7 +571,7 @@
       "mutations": {
         "added_edge": [
           10,
-          4
+          9
         ],
         "weight": 2.0,
         "current_mst_count": 3,
@@ -583,8 +583,8 @@
       "event_type": "EDGE_ADDED",
       "mutations": {
         "added_edge": [
-          10,
-          11
+          9,
+          3
         ],
         "weight": 2.0,
         "current_mst_count": 4,
@@ -596,8 +596,8 @@
       "event_type": "EDGE_ADDED",
       "mutations": {
         "added_edge": [
-          10,
-          13
+          9,
+          12
         ],
         "weight": 2.0,
         "current_mst_count": 5,
@@ -609,8 +609,8 @@
       "event_type": "EDGE_ADDED",
       "mutations": {
         "added_edge": [
-          13,
-          12
+          12,
+          13
         ],
         "weight": 1.0,
         "current_mst_count": 6,
@@ -622,8 +622,8 @@
       "event_type": "EDGE_ADDED",
       "mutations": {
         "added_edge": [
-          9,
-          3
+          10,
+          11
         ],
         "weight": 2.0,
         "current_mst_count": 7,
@@ -632,31 +632,6 @@
     },
     {
       "step": 9,
-      "event_type": "EDGE_REJECTED",
-      "mutations": {
-        "rejected_edge": [
-          9,
-          12
-        ],
-        "weight": 2.0,
-        "reason": "CYCLE"
-      }
-    },
-    {
-      "step": 10,
-      "event_type": "EDGE_ADDED",
-      "mutations": {
-        "added_edge": [
-          11,
-          14
-        ],
-        "weight": 2.0,
-        "current_mst_count": 8,
-        "total_cost": 15.0
-      }
-    },
-    {
-      "step": 11,
       "event_type": "EDGE_ADDED",
       "mutations": {
         "added_edge": [
@@ -664,24 +639,12 @@
           5
         ],
         "weight": 2.0,
-        "current_mst_count": 9,
-        "total_cost": 17.0
+        "current_mst_count": 8,
+        "total_cost": 15.0
       }
     },
     {
-      "step": 12,
-      "event_type": "EDGE_REJECTED",
-      "mutations": {
-        "rejected_edge": [
-          13,
-          14
-        ],
-        "weight": 2.0,
-        "reason": "CYCLE"
-      }
-    },
-    {
-      "step": 13,
+      "step": 10,
       "event_type": "EDGE_ADDED",
       "mutations": {
         "added_edge": [
@@ -689,12 +652,12 @@
           19
         ],
         "weight": 2.0,
-        "current_mst_count": 10,
-        "total_cost": 19.0
+        "current_mst_count": 9,
+        "total_cost": 17.0
       }
     },
     {
-      "step": 14,
+      "step": 11,
       "event_type": "EDGE_ADDED",
       "mutations": {
         "added_edge": [
@@ -702,12 +665,12 @@
           20
         ],
         "weight": 1.0,
-        "current_mst_count": 11,
-        "total_cost": 20.0
+        "current_mst_count": 10,
+        "total_cost": 18.0
       }
     },
     {
-      "step": 15,
+      "step": 12,
       "event_type": "EDGE_ADDED",
       "mutations": {
         "added_edge": [
@@ -715,25 +678,12 @@
           17
         ],
         "weight": 1.0,
-        "current_mst_count": 12,
-        "total_cost": 21.0
+        "current_mst_count": 11,
+        "total_cost": 19.0
       }
     },
     {
-      "step": 16,
-      "event_type": "EDGE_ADDED",
-      "mutations": {
-        "added_edge": [
-          20,
-          21
-        ],
-        "weight": 1.0,
-        "current_mst_count": 13,
-        "total_cost": 22.0
-      }
-    },
-    {
-      "step": 17,
+      "step": 13,
       "event_type": "EDGE_ADDED",
       "mutations": {
         "added_edge": [
@@ -741,25 +691,12 @@
           18
         ],
         "weight": 1.0,
-        "current_mst_count": 14,
-        "total_cost": 23.0
+        "current_mst_count": 12,
+        "total_cost": 20.0
       }
     },
     {
-      "step": 18,
-      "event_type": "EDGE_ADDED",
-      "mutations": {
-        "added_edge": [
-          21,
-          22
-        ],
-        "weight": 1.0,
-        "current_mst_count": 15,
-        "total_cost": 24.0
-      }
-    },
-    {
-      "step": 19,
+      "step": 14,
       "event_type": "EDGE_ADDED",
       "mutations": {
         "added_edge": [
@@ -767,8 +704,72 @@
           16
         ],
         "weight": 1.0,
+        "current_mst_count": 13,
+        "total_cost": 21.0
+      }
+    },
+    {
+      "step": 15,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          16,
+          8
+        ],
+        "weight": 1.0,
+        "current_mst_count": 14,
+        "total_cost": 22.0
+      }
+    },
+    {
+      "step": 16,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          16,
+          15
+        ],
+        "weight": 1.0,
+        "current_mst_count": 15,
+        "total_cost": 23.0
+      }
+    },
+    {
+      "step": 17,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          18,
+          22
+        ],
+        "weight": 1.0,
         "current_mst_count": 16,
+        "total_cost": 24.0
+      }
+    },
+    {
+      "step": 18,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          20,
+          21
+        ],
+        "weight": 1.0,
+        "current_mst_count": 17,
         "total_cost": 25.0
+      }
+    },
+    {
+      "step": 19,
+      "event_type": "EDGE_REJECTED",
+      "mutations": {
+        "rejected_edge": [
+          22,
+          21
+        ],
+        "weight": 1.0,
+        "reason": "CYCLE"
       }
     },
     {
@@ -776,10 +777,10 @@
       "event_type": "EDGE_REJECTED",
       "mutations": {
         "rejected_edge": [
-          18,
-          22
+          10,
+          13
         ],
-        "weight": 1.0,
+        "weight": 2.0,
         "reason": "CYCLE"
       }
     },
@@ -788,25 +789,24 @@
       "event_type": "EDGE_ADDED",
       "mutations": {
         "added_edge": [
-          16,
-          8
+          11,
+          14
         ],
-        "weight": 1.0,
-        "current_mst_count": 17,
-        "total_cost": 26.0
+        "weight": 2.0,
+        "current_mst_count": 18,
+        "total_cost": 27.0
       }
     },
     {
       "step": 22,
-      "event_type": "EDGE_ADDED",
+      "event_type": "EDGE_REJECTED",
       "mutations": {
-        "added_edge": [
-          16,
-          15
+        "rejected_edge": [
+          13,
+          14
         ],
-        "weight": 1.0,
-        "current_mst_count": 18,
-        "total_cost": 27.0
+        "weight": 2.0,
+        "reason": "CYCLE"
       }
     },
     {
@@ -823,6 +823,19 @@
     },
     {
       "step": 24,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          3,
+          2
+        ],
+        "weight": 3.0,
+        "current_mst_count": 19,
+        "total_cost": 30.0
+      }
+    },
+    {
+      "step": 25,
       "event_type": "EDGE_REJECTED",
       "mutations": {
         "rejected_edge": [
@@ -834,25 +847,12 @@
       }
     },
     {
-      "step": 25,
+      "step": 26,
       "event_type": "EDGE_ADDED",
       "mutations": {
         "added_edge": [
           4,
           7
-        ],
-        "weight": 3.0,
-        "current_mst_count": 19,
-        "total_cost": 30.0
-      }
-    },
-    {
-      "step": 26,
-      "event_type": "EDGE_ADDED",
-      "mutations": {
-        "added_edge": [
-          3,
-          2
         ],
         "weight": 3.0,
         "current_mst_count": 20,
@@ -877,8 +877,8 @@
       "event_type": "EDGE_REJECTED",
       "mutations": {
         "rejected_edge": [
-          17,
-          15
+          8,
+          7
         ],
         "weight": 3.0,
         "reason": "CYCLE"
@@ -889,8 +889,8 @@
       "event_type": "EDGE_REJECTED",
       "mutations": {
         "rejected_edge": [
-          17,
-          21
+          15,
+          7
         ],
         "weight": 3.0,
         "reason": "CYCLE"
@@ -901,8 +901,8 @@
       "event_type": "EDGE_REJECTED",
       "mutations": {
         "rejected_edge": [
-          8,
-          7
+          17,
+          15
         ],
         "weight": 3.0,
         "reason": "CYCLE"
@@ -913,8 +913,8 @@
       "event_type": "EDGE_REJECTED",
       "mutations": {
         "rejected_edge": [
-          15,
-          7
+          17,
+          21
         ],
         "weight": 3.0,
         "reason": "CYCLE"
@@ -938,7 +938,7 @@
       "mutations": {
         "rejected_edge": [
           1,
-          5
+          4
         ],
         "weight": 5.0,
         "reason": "CYCLE"
@@ -950,7 +950,7 @@
       "mutations": {
         "rejected_edge": [
           1,
-          4
+          5
         ],
         "weight": 5.0,
         "reason": "CYCLE"

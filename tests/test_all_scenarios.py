@@ -2,9 +2,30 @@ from pathlib import Path
 
 import pytest
 
-from algorithms.registry import AlgorithmRegistry
+from algorithms.registry import AlgorithmRegistry, resolve_algorithm_key
 from cases.scenario_loader import ScenarioLoader
 from config.settings import CASES_DIR, DEFAULT_ALGORITHM, SCENARIO_FILE_PATTERNS
+
+MST_ALGORITHM_KEYS = frozenset({"spanning_tree", "kruskal_mst", "prim_mst"})
+
+
+def _assert_solver_output(yaml_path: Path, is_mst: bool, result, node_count: int, plan: dict, phase: str):
+    if is_mst:
+        expected_edges = node_count - 1
+        assert isinstance(result, list) and len(result) == expected_edges, (
+            f"{yaml_path.name}: {phase} MST harus menghasilkan {expected_edges} edge, "
+            f"didapat {len(result) if isinstance(result, list) else type(result).__name__}"
+        )
+    else:
+        assert isinstance(result, list) and len(result) >= 2, (
+            f"{yaml_path.name}: {phase} tidak valid: {result}"
+        )
+        assert result[0] == plan["start_node"], (
+            f"{yaml_path.name}: {phase} tidak mulai dari start"
+        )
+        assert result[-1] == plan["goal_node"], (
+            f"{yaml_path.name}: {phase} tidak berakhir di goal"
+        )
 
 
 def _discover_scenario_files() -> list:
@@ -37,13 +58,20 @@ def test_scenario_pipeline_contract(yaml_path: Path):
     assert plan["start_node"] in G.nodes, f"{yaml_path.name}: start_node tidak ada di graf"
     assert plan["goal_node"] in G.nodes, f"{yaml_path.name}: goal_node tidak ada di graf"
 
-    solver = AlgorithmRegistry.create(DEFAULT_ALGORITHM, model)
-    path, cost = solver.run(plan["start_node"], plan["goal_node"])
-    assert isinstance(path, list) and len(path) >= 2, (
-        f"{yaml_path.name}: rute awal tidak valid: {path}"
-    )
-    assert path[0] == plan["start_node"], f"{yaml_path.name}: rute tidak mulai dari start"
-    assert path[-1] == plan["goal_node"], f"{yaml_path.name}: rute tidak berakhir di goal"
+    algorithm_key = resolve_algorithm_key(None, plan, metadata, DEFAULT_ALGORITHM)
+    try:
+        solver = AlgorithmRegistry.create(algorithm_key, model)
+    except KeyError:
+        if algorithm_key in MST_ALGORITHM_KEYS:
+            pytest.skip(
+                f"{yaml_path.name}: algoritma '{algorithm_key}' belum terdaftar di AlgorithmRegistry "
+                "(menunggu implementasi/PR anggota B)"
+            )
+        raise
+
+    is_mst = algorithm_key in MST_ALGORITHM_KEYS
+    result, cost = solver.run(plan["start_node"], plan["goal_node"])
+    _assert_solver_output(yaml_path, is_mst, result, len(G.nodes), plan, "rute awal")
 
     supported_types = getattr(solver, "SUPPORTED_EVENT_TYPES", None)
     for idx, event in enumerate(plan.get("events", []), 1):
@@ -68,15 +96,9 @@ def test_scenario_pipeline_contract(yaml_path: Path):
             "start": plan["start_node"],
             "goal": plan["goal_node"],
         }
-        new_path, new_cost = solver.handle_dynamic_event(event_data)
-        assert isinstance(new_path, list) and len(new_path) >= 2, (
-            f"{yaml_path.name}: rute pasca-event #{idx} tidak valid: {new_path}"
-        )
-        assert new_path[0] == plan["start_node"], (
-            f"{yaml_path.name}: rute pasca-event #{idx} tidak mulai dari start"
-        )
-        assert new_path[-1] == plan["goal_node"], (
-            f"{yaml_path.name}: rute pasca-event #{idx} tidak berakhir di goal"
+        new_result, new_cost = solver.handle_dynamic_event(event_data)
+        _assert_solver_output(
+            yaml_path, is_mst, new_result, len(G.nodes), plan, f"rute pasca-event #{idx}"
         )
 
     assert solver.step_count > 0, f"{yaml_path.name}: delta log kosong"

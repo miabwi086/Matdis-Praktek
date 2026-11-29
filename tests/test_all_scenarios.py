@@ -6,7 +6,8 @@ from algorithms.registry import AlgorithmRegistry, resolve_algorithm_key
 from cases.scenario_loader import ScenarioLoader
 from config.settings import CASES_DIR, DEFAULT_ALGORITHM, SCENARIO_FILE_PATTERNS
 
-MST_ALGORITHM_KEYS = frozenset({"spanning_tree", "kruskal_mst", "prim_mst"})
+MST_ALGORITHM_KEYS = frozenset({"spanning_tree", "static_kruskal", "prim", "static_prim"})
+MST_RESOLVED_IDS = frozenset({"static_kruskal", "static_prim"})
 
 
 def _assert_solver_output(yaml_path: Path, is_mst: bool, result, node_count: int, plan: dict, phase: str):
@@ -60,6 +61,7 @@ def test_scenario_pipeline_contract(yaml_path: Path):
 
     algorithm_key = resolve_algorithm_key(None, plan, metadata, DEFAULT_ALGORITHM)
     try:
+        resolved_id = AlgorithmRegistry.resolve(algorithm_key)
         solver = AlgorithmRegistry.create(algorithm_key, model)
     except KeyError:
         if algorithm_key in MST_ALGORITHM_KEYS:
@@ -69,7 +71,7 @@ def test_scenario_pipeline_contract(yaml_path: Path):
             )
         raise
 
-    is_mst = algorithm_key in MST_ALGORITHM_KEYS
+    is_mst = resolved_id in MST_RESOLVED_IDS
     result, cost = solver.run(plan["start_node"], plan["goal_node"])
     _assert_solver_output(yaml_path, is_mst, result, len(G.nodes), plan, "rute awal")
 

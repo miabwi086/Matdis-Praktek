@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visualizer MST — Kasus 9 Kebocoran Gas Rungkut</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/css/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <span class="case-badge" id="caseBadge">case_09_kebocoran_gas</span>
+        <div class="brand-titles">
+          <h1 id="caseTitle">Penanganan Kebocoran Gas Rungkut (Minimum Spanning Tree)</h1>
+          <p id="caseDescription">Memuat topologi jaringan pipa gas dan trace kuantitatif algoritma...</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="algo-segmented" role="group" aria-label="Pilih Algoritma MST">
+          <button type="button" class="seg-btn active" id="btnAlgoKruskal" data-dataset="kruskal" title="Putar trace Algoritma Kruskal (Union-Find)">
+            <span class="seg-dot kruskal-dot"></span>
+            Kruskal
+          </button>
+          <button type="button" class="seg-btn" id="btnAlgoPrim" data-dataset="prim" title="Putar trace Algoritma Prim (Min-Heap dari Node 1)">
+            <span class="seg-dot prim-dot"></span>
+            Prim
+          </button>
+        </div>
+
+        <div class="dataset-picker">
+          <label for="datasetSelect" class="sr-only">Sumber File JSON</label>
+          <select id="datasetSelect" title="Pilih sumber data trace JSON">
+            <option value="kruskal">kasus9_kruskal.json (Kruskal)</option>
+            <option value="prim">kasus9_prim.json (Prim)</option>
+            <option value="sample">sample_mst.json (Sample A)</option>
+          </select>
+        </div>
+
+        <input type="file" id="fileUploadInput" accept=".json,application/json" hidden />
+        <button type="button" class="btn btn-outline" id="btnUploadJson" title="Muat file JSON hasil simulasi dari komputer">
+          Muat JSON
+        </button>
+
+        <button type="button" class="btn btn-accent" id="btnOpenCompare" title="Lihat tabel & analisis perbandingan Kruskal vs Prim">
+          Bandingkan Kruskal vs Prim
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+      <!-- LEFT: GRAPH STAGE + KPI + PLAYBACK -->
+      <section class="stage-panel" aria-label="Area Visualisasi Graf">
+        <!-- LIVE KPI STRIP -->
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-label">Algoritma & Status</div>
+            <div class="kpi-row">
+              <span class="kpi-value kpi-algo" id="kpiAlgorithm">StaticKruskal</span>
+              <span class="event-pill pill-neutral" id="kpiEventBadge">AWAL</span>
+            </div>
+            <div class="kpi-sub" id="kpiSubAlgo">22 persimpangan • 34 segmen pipa</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">Langkah Simulasi</div>
+            <div class="kpi-row">
+              <span class="kpi-value mono" id="kpiStep">0 <small>/ 35</small></span>
+            </div>
+            <div class="mini-progress">
+              <div class="mini-progress-bar bar-blue" id="kpiStepBar" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">Edge Masuk MST</div>
+            <div class="kpi-row">
+              <span class="kpi-value mono text-red" id="kpiMstEdges">0 <small>/ 21</small></span>
+              <span class="kpi-tag">N − 1</span>
+            </div>
+            <div class="mini-progress">
+              <div class="mini-progress-bar bar-red" id="kpiMstBar" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-highlight">
+            <div class="kpi-label">Total Skor Risiko (Total Cost)</div>
+            <div class="kpi-row">
+              <span class="kpi-value mono kpi-cost" id="kpiTotalCost">0</span>
+              <span class="kpi-target" id="kpiTargetBadge">Acuan Kasus 9: 36</span>
+            </div>
+            <div class="kpi-sub" id="kpiCostSub">Akumulasi bobot pipa terpilih</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-label">Edge Ditolak (Siklus)</div>
+            <div class="kpi-row">
+              <span class="kpi-value mono text-slate" id="kpiRejected">0</span>
+              <span class="kpi-tag">CYCLE</span>
+            </div>
+            <div class="kpi-sub" id="kpiRejectedSub">Mencegah loop jaringan</div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE SVG CANVAS SHELL -->
+        <div class="canvas-shell" id="canvasShell">
+          <!-- Canvas Floating Controls -->
+          <div class="canvas-toolbar">
+            <button type="button" class="tool-btn" id="btnZoomIn" title="Perbesar peta (Zoom In)">+</button>
+            <button type="button" class="tool-btn" id="btnZoomOut" title="Perkecil peta (Zoom Out)">−</button>
+            <button type="button" class="tool-btn" id="btnFitView" title="Paskan seluruh graf ke layar">Paskan</button>
+            <span class="tool-divider"></span>
+            <button type="button" class="tool-btn" id="btnResetDrag" title="Kembalikan posisi node ke koordinat YAML awal">Reset Posisi</button>
+            <button type="button" class="tool-btn active" id="btnToggleZones" title="Tampilkan/sembunyikan panduan zona koridor Rungkut">Zona Peta</button>
+            <button type="button" class="tool-btn" id="btnToggleStreetLabels" title="Tampilkan/sembunyikan nama persimpangan pada node">Label Jalan</button>
+          </div>
+
+          <!-- Canvas Hint -->
+          <div class="canvas-hint">
+            Geser node (drag) • Scroll untuk zoom • Hover/klik elemen untuk detail
+          </div>
+
+          <!-- Fetch / File Protocol Error Banner -->
+          <div class="error-banner" id="errorBanner" hidden>
+            <div class="error-banner-content">
+              <strong>Gagal memuat file JSON via <code>fetch()</code></strong>
+              <p id="errorBannerText">
+                Browser memblokir pembacaan JSON jika file dibuka langsung lewat <code>file://</code>.
+                Jalankan server lokal dari root repositori:
+              </p>
+              <pre>python -m http.server 8000</pre>
+              <p>Lalu buka <code>http://localhost:8000/visualizer/</code> atau gunakan tombol <strong>Muat JSON</strong> di kanan atas.</p>
+            </div>
+          </div>
+
+          <!-- SVG GRAPH -->
+          <svg id="graphSvg" viewBox="0 0 1160 640" preserveAspectRatio="xMidYMid meet" aria-label="Peta Graf Jaringan Pipa Gas Rungkut">
+            <defs>
+              <pattern id="gridPattern" width="40" height="40" patternUnits="userSpaceOnUse">
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e2e8f0" stroke-width="0.9" />
+              </pattern>
+              <filter id="nodeShadow" x="-30%" y="-30%" width="160%" height="160%">
+                <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.18" />
+              </filter>
+              <filter id="activeGlowRed" x="-40%" y="-40%" width="180%" height="180%">
+                <feDropShadow dx="0" dy="0" stdDeviation="4.5" flood-color="#dc2626" flood-opacity="0.65" />
+              </filter>
+              <filter id="activeGlowSlate" x="-40%" y="-40%" width="180%" height="180%">
+                <feDropShadow dx="0" dy="0" stdDeviation="4" flood-color="#f59e0b" flood-opacity="0.65" />
+              </filter>
+            </defs>
+
+            <rect width="100%" height="100%" fill="url(#gridPattern)" id="svgBgRect" />
+
+            <g id="viewportGroup">
+              <g id="zoneLayer"></g>
+              <g id="edgeLayer"></g>
+              <g id="edgeLabelLayer"></g>
+              <g id="nodeLayer"></g>
+            </g>
+          </svg>
+
+          <!-- Floating Legend Card -->
+          <div class="legend-card" id="legendCard">
+            <div class="legend-header">
+              <span>Keterangan Visual</span>
+              <button type="button" class="legend-toggle" id="btnToggleLegend" title="Lipat/buka keterangan">−</button>
+            </div>
+            <div class="legend-body" id="legendBody">
+              <div class="legend-section">
+                <div class="legend-item">
+                  <span class="line-swatch swatch-mst"></span>
+                  <span>Sisi MST Terpilih (<code>EDGE_ADDED</code>)</span>
+                </div>
+                <div class="legend-item">
+                  <span class="line-swatch swatch-rejected"></span>
+                  <span>Sisi Ditolak / Siklus (<code>EDGE_REJECTED</code>)</span>
+                </div>
+                <div class="legend-item">
+                  <span class="line-swatch swatch-pending"></span>
+                  <span>Sisi Belum Dievaluasi</span>
+                </div>
+                <div class="legend-item">
+                  <span class="node-swatch swatch-leak">1</span>
+                  <span>Node 1: Titik Semburan Gas</span>
+                </div>
+                <div class="legend-item">
+                  <span class="node-swatch swatch-regular">N</span>
+                  <span>Node 2–22: Persimpangan Pipa</span>
+                </div>
+              </div>
+              <div class="legend-divider"></div>
+              <div class="legend-subtitle">Skor Risiko Usia Pipa (Bobot 1–5):</div>
+              <div class="risk-chips">
+                <span class="risk-chip risk-1" title="0–10 tahun (Sangat Baru)">1 Baru+</span>
+                <span class="risk-chip risk-2" title="11–20 tahun (Baru)">2 Baru</span>
+                <span class="risk-chip risk-3" title="21–30 tahun (Menengah)">3 Sedang</span>
+                <span class="risk-chip risk-4" title="31–40 tahun (Tua)">4 Tua</span>
+                <span class="risk-chip risk-5" title=">35 tahun (Kritis)">5 Kritis</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating Tooltip -->
+          <div class="graph-tooltip" id="graphTooltip" hidden></div>
+        </div>
+
+        <!-- PLAYBACK CONTROLS DOCK -->
+        <div class="playback-dock">
+          <div class="scrubber-row">
+            <span class="scrubber-caption" id="scrubberLabel">Kondisi Awal (Step 0 / 35)</span>
+            <input type="range" id="stepScrubber" min="0" max="35" value="0" aria-label="Slider langkah simulasi" />
+            <div class="step-tick-strip" id="stepTickStrip" title="Klik kotak langkah untuk loncat langsung"></div>
+          </div>
+
+          <div class="controls-row">
+            <div class="transport-group">
+              <button type="button" class="ctrl-btn" id="btnReset" title="Kembali ke awal (Home / R)">
+                ⏮ <span>Reset</span>
+              </button>
+              <button type="button" class="ctrl-btn" id="btnPrev" title="Langkah sebelumnya (Panah Kiri)">
+                ◀ <span>Prev</span>
+              </button>
+              <button type="button" class="ctrl-btn ctrl-primary" id="btnPlayPause" title="Putar / Jeda simulasi (Spasi)">
+                ▶ <span id="playBtnText">Play</span>
+              </button>
+              <button type="button" class="ctrl-btn" id="btnNext" title="Langkah berikutnya (Panah Kanan)">
+                <span>Next</span> ▶
+              </button>
+              <button type="button" class="ctrl-btn" id="btnEnd" title="Loncat ke hasil akhir MST (End)">
+                <span>Akhir</span> ⏭
+              </button>
+            </div>
+
+            <div class="speed-group">
+              <label for="speedSlider" class="speed-label">Kecepatan:</label>
+              <input type="range" id="speedSlider" min="100" max="1500" step="50" value="550" title="Atur jeda waktu antar-langkah" />
+              <span class="speed-badge mono" id="speedValueLabel">1.0× (550ms)</span>
+            </div>
+
+            <label class="sync-toggle" title="Pertahankan nomor step saat berpindah antara Kruskal dan Prim">
+              <input type="checkbox" id="chkKeepStepOnSwitch" checked />
+              <span>Sinkronkan step saat ganti algoritma</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: LOG, ELEMENT INSPECTOR, QUICK COMPARISON -->
+      <aside class="inspector-panel" aria-label="Panel Log dan Informasi">
+        <div class="panel-tabs" role="tablist">
+          <button type="button" class="tab-btn active" id="tabBtnLog" data-tab="log" role="tab" aria-selected="true">
+            Log Langkah
+          </button>
+          <button type="button" class="tab-btn" id="tabBtnInspector" data-tab="inspector" role="tab" aria-selected="false">
+            Info Graf
+          </button>
+          <button type="button" class="tab-btn" id="tabBtnCompare" data-tab="compare" role="tab" aria-selected="false">
+            Kruskal vs Prim
+          </button>
+        </div>
+
+        <!-- TAB 1: STEP LOG & MUTATIONS -->
+        <div class="tab-pane active" id="tabPaneLog" role="tabpanel">
+          <div class="step-spotlight" id="currentStepCard">
+            <div class="spotlight-header">
+              <span class="spotlight-step mono" id="stepCardNumber">STEP 0 / 35</span>
+              <span class="event-pill pill-neutral" id="stepCardBadge">SIAP DIPUTAR</span>
+            </div>
+            <p class="spotlight-narrative" id="stepNarrative">
+              Tekan tombol <strong>Play</strong> atau <strong>Next</strong> untuk memutar proses pembentukan Minimum Spanning Tree langkah demi langkah.
+            </p>
+            <details class="mutations-box" open>
+              <summary>Data <code>mutations</code> (JSON Trace)</summary>
+              <pre class="mono" id="stepMutationsJson">{}</pre>
+            </details>
+          </div>
+
+          <div class="log-list-header">
+            <span class="log-title">Daftar Trace (<span id="logCountLabel">35</span> step)</span>
+            <div class="log-filters">
+              <button type="button" class="filter-chip active" data-filter="ALL" id="filterAll">Semua</button>
+              <button type="button" class="filter-chip" data-filter="EDGE_ADDED" id="filterAdded">+MST</button>
+              <button type="button" class="filter-chip" data-filter="EDGE_REJECTED" id="filterRejected">Ditolak</button>
+            </div>
+          </div>
+
+          <div class="trace-log-list" id="traceLogList" role="list"></div>
+        </div>
+
+        <!-- TAB 2: ELEMENT INSPECTOR & DIRECTORY -->
+        <div class="tab-pane" id="tabPaneInspector" role="tabpanel" hidden>
+          <div class="inspector-card" id="selectionDetailCard">
+            <div class="inspector-empty">
+              Arahkan kursor atau klik salah satu <strong>Node</strong> (persimpangan) atau <strong>Edge</strong> (segmen pipa) di peta untuk melihat detail lengkapnya.
+            </div>
+          </div>
+
+          <div class="directory-header">
+            <span>Direktori Elemen Graf</span>
+            <div class="dir-switch">
+              <button type="button" class="filter-chip active" id="btnDirNodes">22 Node</button>
+              <button type="button" class="filter-chip" id="btnDirEdges">34 Pipa</button>
+            </div>
+          </div>
+          <div class="directory-list" id="topologyDirectory"></div>
+        </div>
+
+        <!-- TAB 3: INLINE KRUSKAL VS PRIM COMPARISON -->
+        <div class="tab-pane" id="tabPaneCompare" role="tabpanel" hidden>
+          <div class="compare-summary-box" id="sidebarCompareContent">
+            <p class="muted-text">Memuat data perbandingan dari <code>samples/perbandingan.json</code>...</p>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- DETAILED COMPARISON MODAL -->
+  <div class="modal-backdrop" id="compareModal" hidden>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">
+      <div class="modal-header">
+        <div>
+          <span class="case-badge">Analisis Komparatif MST</span>
+          <h2 id="compareModalTitle">Perbandingan Algoritma Kruskal vs Prim — Kasus 9</h2>
+        </div>
+        <button type="button" class="modal-close" id="btnCloseCompare" aria-label="Tutup jendela perbandingan">✕</button>
+      </div>
+      <div class="modal-body" id="compareModalBody">
+        <p>Memuat data perbandingan...</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="./assets/js/replayer-engine.js"></script>
+</body>
+</html>

@@ -3,6 +3,8 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+INSTRUCTION.md
+
 # C extensions
 *.so
 
@@ -218,3 +220,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Others
+image.png
+fishbone_semburan_gas_rungkut.drawio
+WhatsApp Image 2026-11-01 at 19.22.58.jpeg

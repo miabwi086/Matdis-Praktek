@@ -1,8 +1,8 @@
 # Starter Kit Matematika Diskrit Lanjut: Baseline Architecture & Semantic Logging
 
-Proyek ini adalah *starter kit* pembelajaran dan eksperimen algoritma graf berbasis **SOLID Principles**, **Data-Driven Testing (YAML)**, dan **Quantitative-First Semantic Logging**.
+Proyek ini adalah _starter kit_ pembelajaran dan eksperimen algoritma graf berbasis **SOLID Principles**, **Data-Driven Testing (YAML)**, dan **Quantitative-First Semantic Logging**.
 
-Tujuan utama dari arsitektur ini adalah menyediakan fondasi kode yang modular, efisien, dan siap digunakan oleh mahasiswa untuk analisis *white-box trace* algoritma graf dasar (Baseline) hingga State-of-the-Art (SOTA).
+Tujuan utama dari arsitektur ini adalah menyediakan fondasi kode yang modular, efisien, dan siap digunakan oleh mahasiswa untuk analisis _white-box trace_ algoritma graf dasar (Baseline) hingga State-of-the-Art (SOTA).
 
 ---
 
@@ -15,15 +15,15 @@ Arsitektur proyek memisahkan tanggung jawab modul secara tegas sesuai prinsip re
    - `core/graph_model.py`: Menyediakan wrapper spasial untuk NetworkX `DiGraph`.
    - `cases/scenario_loader.py`: Hanya mengurus pembacaan YAML dan rekonstruksi model graf.
    - `scripts/`: Khusus untuk eksekusi simulasi, visualisasi, dan pengujian performa.
-   - `tests/`: Khusus untuk pengujian unit otomatis (*headless*) dan diagnostik *scaffolding*.
+   - `tests/`: Khusus untuk pengujian unit otomatis (_headless_) dan diagnostik _scaffolding_.
 
 2. **Open/Closed Principle (OCP) & Inheritance:**
-   - Semua algoritma pencarian harus menuruni (*inherit*) `BaseGraphAlgorithm`.
-   - Algoritma SOTA wajib menuruni kelas Baseline Parent-nya dan melakukan *override* pada metode spesifik (misalnya `handle_dynamic_event`).
+   - Semua algoritma pencarian harus menuruni (_inherit_) `BaseGraphAlgorithm`.
+   - Algoritma SOTA wajib menuruni kelas Baseline Parent-nya dan melakukan _override_ pada metode spesifik (misalnya `handle_dynamic_event`).
 
 3. **Separation of Execution & Testing:**
-   - Folder `tests/` berjalan secara *headless* (tanpa memunculkan popup jendela GUI) agar kompatibel dengan *test runner* otomatis seperti `pytest`.
-   - Folder `scripts/` menyediakan *entry point* interaktif untuk menampilkan grafik spasial (`SimpleGraphVisualizer`) dan mengekspor log JSON.
+   - Folder `tests/` berjalan secara _headless_ (tanpa memunculkan popup jendela GUI) agar kompatibel dengan _test runner_ otomatis seperti `pytest`.
+   - Folder `scripts/` menyediakan _entry point_ interaktif untuk menampilkan grafik spasial (`SimpleGraphVisualizer`) dan mengekspor log JSON.
 
 ---
 
@@ -62,10 +62,18 @@ matdis-sota-starterkit/
 │   ├── test_scaffolding.py        # Framework Auditor Diagnostik untuk SOTA
 │   └── test_all_scenarios.py      # Audit Parametrized Kontrak 28 Skenario
 │
-└── scripts/                       # EXECUTION RUNNERS (Simulations & Benchmarks)
-    ├── cli_utils.py               # Resolver Path Skenario (file/folder/--all)
-    ├── run_simulation.py          # Entry Point Utama: Visualisasi + Export JSON
-    └── run_benchmark.py           # Entry Point Benchmark: Runtime & Step Count
+├── scripts/                       # EXECUTION RUNNERS (Simulations & Benchmarks)
+│   ├── cli_utils.py               # Resolver Path Skenario (file/folder/--all)
+│   ├── run_simulation.py          # Entry Point Utama: Visualisasi + Export JSON
+│   ├── run_benchmark.py           # Entry Point Benchmark: Runtime & Step Count
+│   └── export_comparison.py       # Ekspor Trace & Perbandingan Kruskal vs Prim
+│
+└── visualizer/                    # INTERACTIVE WEB VISUALIZER (Kasus 9 MST)
+    ├── index.html                 # Struktur Halaman & Ruang Kontrol
+    ├── assets/
+    │   ├── css/style.css          # Styling & Skema Warna Semantik MST
+    │   └── js/replayer-engine.js  # Mesin Pemutar Trace SVG Interaktif
+    └── samples/                   # Data JSON Trace & Perbandingan untuk Web
 ```
 
 ---
@@ -101,7 +109,7 @@ python -m scripts.run_simulation --all --algorithm pathfinding
 
 ### 2. Analisis Performa & Trade-off (`scripts/`)
 
-Untuk mengukur waktu eksekusi dalam milidetik (ms) dan total *step count* dari algoritma:
+Untuk mengukur waktu eksekusi dalam milidetik (ms) dan total _step count_ dari algoritma:
 
 ```bash
 python -m scripts.run_benchmark
@@ -239,7 +247,7 @@ def test_dijkstra_dynamic_event_rerouting(loaded_scenario):
 
 ### 3. Contoh Scaffolding Auditor SOTA (`tests/test_scaffolding.py`)
 
-Ketika mahasiswa mengimplementasikan algoritma SOTA baru (misalnya D* Lite), mereka dapat mengaudit kodingan mereka sendiri menggunakan `SOTAScaffoldingAuditor` untuk mendeteksi *error breakdown*:
+Ketika mahasiswa mengimplementasikan algoritma SOTA baru (misalnya D* Lite), mereka dapat mengaudit kodingan mereka sendiri menggunakan `SOTAScaffoldingAuditor` untuk mendeteksi *error breakdown\*:
 
 ```python
 from tests.test_scaffolding import SOTAScaffoldingAuditor
@@ -273,3 +281,48 @@ def test_audit_sota_algorithm():
 4. Analisis Performa & Trade-off (python -m scripts.run_benchmark)
    -> Mencatat runtime (ms) dan total steps untuk laporan/TA
 ```
+
+---
+
+## 🌐 Website Visualisasi Interaktif (`visualizer/`)
+
+Selain plot statis Matplotlib, proyek ini dilengkapi **website visualisasi interaktif** (HTML5, CSS3, dan JavaScript berbasis SVG murni) untuk memutar ulang trace kuantitatif **Minimum Spanning Tree (MST)** pada **Kasus 9 (Kebocoran Gas Rungkut — 22 persimpangan, 34 segmen pipa, 21 sisi MST dengan total bobot risiko 36)**.
+
+### Komponen & Struktur
+
+- [`visualizer/index.html`](visualizer/index.html): Halaman antarmuka utama yang terdiri atas header pemilih algoritma, kartu indikator _live_ (KPI), kanvas peta graf SVG, legenda warna, kontrol pemutar (_playback_), panel log langkah & inspektor elemen, serta modal perbandingan.
+- [`visualizer/assets/js/replayer-engine.js`](visualizer/assets/js/replayer-engine.js): Mesin _deterministic state replayer_ yang membaca JSON lewat `fetch()`, mentransformasikan koordinat `pos` YAML (membalik sumbu-$y$ agar orientasi utara–selatan sesuai peta Rungkut), merender node dan segmen pipa, serta memutar mutasi state per langkah.
+- [`visualizer/assets/css/style.css`](visualizer/assets/css/style.css): Mengatur tata letak responsif dan pewarnaan semantik:
+  - **Sisi masuk MST (`EDGE_ADDED`)**: garis **merah tebal**.
+  - **Sisi ditolak karena siklus (`EDGE_REJECTED`)**: garis **putus-putus**.
+  - **Node 1**: lingkaran oranye sebagai titik semburan gas (jembatan Jl. Rungkut Madya, Kali Kebon Agung).
+  - **Lencana bobot pipa (`1`–`5`)**: kode warna hijau hingga merah sesuai skor risiko usia pipa.
+- `visualizer/samples/`: Berisi `kasus9_kruskal.json`, `kasus9_prim.json`, `perbandingan.json`, dan `sample_mst.json` yang menjadi sumber data bawaan website.
+
+### Fitur Utama Website
+
+1. **Pemutar Trace Step-by-Step**: Kontrol **Reset**, **Prev**, **Play / Pause**, **Next**, **Akhir**, _scrubber_ langkah beserta indikator warna per step, pengatur kecepatan (`100ms`–`1500ms`), dan pintasan keyboard (`Spasi`, `←`/`→`, `Home`/`R`, `End`).
+2. **Toggle & Perbandingan Kruskal vs Prim**: Berpindah instan antara trace **Kruskal** (`kasus9_kruskal.json`) dan **Prim** (`kasus9_prim.json`), lengkap dengan tab/modal perbandingan metrik benchmark (`perbandingan.json`) serta tabel urutan pemilihan ke-21 sisi MST.
+3. **Panel Log & Info Graf Interaktif**: Klik baris log mana pun untuk melompat ke langkah tersebut, lihat narasi persimpangan & objek JSON `mutations`, atau arahkan kursor (_hover_) dan klik node/pipa untuk melihat detail skor risiko serta status MST-nya.
+4. **Eksplorasi Kanvas & Muat JSON Lokal**: Mendukung geser posisi node (_drag_) beserta **Reset Posisi**, _scroll zoom_ & _pan_ peta, toggle **Zona Peta** dan **Label Jalan**, serta tombol **Muat JSON** untuk membuka file hasil simulasi lain dari folder `output/`.
+
+### 🚀 Cara Membuka Website (Panduan untuk Anggota Tim)
+
+> **Penting:** Jangan membuka `visualizer/index.html` dengan mengklik dua kali file secara langsung (`file:///`), karena browser akan memblokir `fetch()` pembacaan file JSON oleh kebijakan keamanan _CORS_.
+
+Ikuti langkah berikut untuk membuka website di komputer masing-masing:
+
+1. **Tarik pembaruan terbaru** dari repositori:
+   ```bash
+   git pull origin main
+   ```
+2. **Buka terminal di folder root repositori** (folder yang berisi `README.md` ini), lalu jalankan server HTTP lokal Python:
+   ```bash
+   python -m http.server 8000
+   ```
+3. **Buka browser** (Chrome / Edge / Firefox) dan akses:
+   ```text
+   http://localhost:8000/visualizer/
+   ```
+4. **Mulai simulasi:** Tekan tombol **Play** (atau **Next** / **Akhir**) untuk melihat proses pembentukan MST hingga ke-21 sisi terpilih berwarna merah dengan Total Skor Risiko `36`, lalu coba beralih ke **Prim** atau klik **Bandingkan Kruskal vs Prim**.
+5. _(Opsional) Memperbarui data trace dari Python:_ Jalankan `python -m scripts.export_comparison` untuk menghasilkan ulang `kasus9_kruskal.json`, `kasus9_prim.json`, dan `perbandingan.json` di `visualizer/samples/`, lalu muat ulang halaman browser.

@@ -221,7 +221,14 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+<<<<<<< Updated upstream
 # Others
 image.png
 fishbone_semburan_gas_rungkut.drawio
 WhatsApp Image 2026-11-01 at 19.22.58.jpeg
+=======
+
+# Simulation outputs & Python bytecode
+*.pyc
+output/
+>>>>>>> Stashed changes

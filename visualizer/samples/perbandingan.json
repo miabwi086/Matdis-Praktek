@@ -13,8 +13,8 @@
       "steps": 35,
       "edges_added": 21,
       "edges_rejected": 13,
-      "median_ms": 0.3708,
-      "min_ms": 0.3654,
+      "median_ms": 0.4034,
+      "min_ms": 0.3881,
       "repeats": 200,
       "mst": [
         [
@@ -136,8 +136,8 @@
       "steps": 35,
       "edges_added": 21,
       "edges_rejected": 13,
-      "median_ms": 0.413,
-      "min_ms": 0.4008,
+      "median_ms": 0.4548,
+      "min_ms": 0.4313,
       "repeats": 200,
       "mst": [
         [
@@ -247,6 +247,129 @@
         ]
       ],
       "trace_file": "visualizer/samples/kasus9_prim.json",
+      "total_after_events": null,
+      "events_applied": 0,
+      "events_skipped": 0
+    },
+    "subtree_repair": {
+      "algorithm": "Subtree Repair",
+      "registry_key": "subtree_repair",
+      "mst_edges": 21,
+      "total_cost": 36.0,
+      "steps": 35,
+      "edges_added": 21,
+      "edges_rejected": 13,
+      "median_ms": 0.5022,
+      "min_ms": 0.483,
+      "repeats": 200,
+      "mst": [
+        [
+          1,
+          10,
+          2.0
+        ],
+        [
+          10,
+          4,
+          2.0
+        ],
+        [
+          10,
+          9,
+          2.0
+        ],
+        [
+          9,
+          3,
+          2.0
+        ],
+        [
+          9,
+          12,
+          2.0
+        ],
+        [
+          12,
+          13,
+          1.0
+        ],
+        [
+          10,
+          11,
+          2.0
+        ],
+        [
+          11,
+          5,
+          2.0
+        ],
+        [
+          5,
+          19,
+          2.0
+        ],
+        [
+          19,
+          20,
+          1.0
+        ],
+        [
+          20,
+          17,
+          1.0
+        ],
+        [
+          17,
+          18,
+          1.0
+        ],
+        [
+          18,
+          16,
+          1.0
+        ],
+        [
+          16,
+          8,
+          1.0
+        ],
+        [
+          16,
+          15,
+          1.0
+        ],
+        [
+          18,
+          22,
+          1.0
+        ],
+        [
+          20,
+          21,
+          1.0
+        ],
+        [
+          11,
+          14,
+          2.0
+        ],
+        [
+          3,
+          2,
+          3.0
+        ],
+        [
+          4,
+          7,
+          3.0
+        ],
+        [
+          5,
+          6,
+          3.0
+        ]
+      ],
+      "trace_file": "visualizer/samples/kasus9_subtree_repair.json",
       "total_after_events": null,
       "events_applied": 0,
       "events_skipped": 0

@@ -3,7 +3,7 @@
     "case_id": "case_09_kebocoran_gas",
     "title": "Penanganan Kebocoran Gas Rungkut (Minimum Spanning Tree)",
     "description": "Pemetaan jaringan pipa gas di kawasan Rungkut (22 persimpangan, 34 segmen pipa) dengan bobot skor risiko usia pipa (1-5) untuk menentukan pohon rentang minimum (MST) dari titik semburan (node 1).",
-    "algorithm": "KruskalMST"
+    "algorithm": "StaticKruskal"
   },
   "total_steps": 35,
   "initial_topology": {

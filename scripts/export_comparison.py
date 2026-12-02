@@ -1,9 +1,11 @@
-"""Jalankan Kruskal dan Prim pada satu skenario MST (default: Kasus 9), lalu simpan:
+"""Jalankan semua algoritma MST (Kruskal, Prim, Subtree Repair)
+pada satu skenario MST (default: Kasus 9), lalu simpan:
 
-- visualizer/samples/kasus9_kruskal.json   (trace lengkap untuk website)
-- visualizer/samples/kasus9_prim.json      (trace lengkap untuk website)
-- visualizer/samples/perbandingan.json     (ringkasan angka untuk website)
-- docs/hasil_perbandingan.md               (tabel siap tempel ke laporan bagian 3)
+- visualizer/samples/kasus9_kruskal.json        (trace lengkap untuk website)
+- visualizer/samples/kasus9_prim.json           (trace lengkap untuk website)
+- visualizer/samples/kasus9_subtree_repair.json (trace lengkap untuk website)
+- visualizer/samples/perbandingan.json          (ringkasan angka untuk website)
+- docs/hasil_perbandingan.md                    (tabel siap tempel ke laporan bagian 3)
 
 Trace ditulis dengan nama file sendiri di output/, jadi TIDAK menimpa
 output/output_<case_id>.json dari run_simulation.
@@ -21,8 +23,7 @@ import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-import algorithms.spanning_tree.static_kruskal  # noqa: F401  (memicu register)
-import algorithms.spanning_tree.static_prim  # noqa: F401  (memicu register)
+import algorithms.spanning_tree  # noqa: F401  (memicu register semua algoritma MST)
 from algorithms.registry import AlgorithmRegistry
 from cases.scenario_loader import ScenarioLoader
 from config.settings import BASE_DIR, CASES_DIR, ENSURE_ASCII, JSON_INDENT
@@ -36,6 +37,7 @@ DOCS_DIR = BASE_DIR / "docs"
 ALGORITHMS = [
     ("kruskal", "static_kruskal", "Kruskal"),
     ("prim", "static_prim", "Prim"),
+    ("subtree_repair", "subtree_repair", "Subtree Repair"),
 ]
 
 
@@ -115,9 +117,10 @@ def build_markdown(summary: Dict[str, Any]) -> str:
             f"{r['edges_rejected']} | {r['median_ms']:.4f} |"
         )
     same = "sama" if summary["same_total"] else "BERBEDA (periksa implementasi!)"
+    algo_names = ", ".join(r["algorithm"] for r in rows.values())
     lines += [
         "",
-        f"Total bobot Kruskal dan Prim {same}. "
+        f"Total bobot semua algoritma ({algo_names}) {same}. "
         f"Waktu adalah median dari {summary['repeats']} kali run pada graf yang dibangun ulang.",
         "",
     ]
@@ -160,8 +163,11 @@ def main(argv: Optional[List[str]] = None) -> None:
     (DOCS_DIR / "hasil_perbandingan.md").write_text(markdown, encoding="utf-8")
 
     print(markdown)
-    print("[SUCCESS] Tersimpan di visualizer/samples/ (kasus9_kruskal.json, "
-          "kasus9_prim.json, perbandingan.json) dan docs/hasil_perbandingan.md")
+    trace_names = ", ".join(f"kasus9_{label}.json" for label, _, _ in ALGORITHMS)
+    print(
+        f"[SUCCESS] Tersimpan di visualizer/samples/ ({trace_names}, "
+        "perbandingan.json) dan docs/hasil_perbandingan.md"
+    )
 
 
 if __name__ == "__main__":

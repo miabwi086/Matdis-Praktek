@@ -13,15 +13,28 @@ import pytest
 
 import algorithms.spanning_tree.static_kruskal  # noqa: F401  (memicu register)
 import algorithms.spanning_tree.static_prim  # noqa: F401  (memicu register)
+import algorithms.spanning_tree.subtree_repair  # noqa: F401  (memicu register)
 from algorithms.registry import AlgorithmRegistry
 from algorithms.spanning_tree.static_kruskal import StaticKruskal
 from algorithms.spanning_tree.static_prim import StaticPrim
+from algorithms.spanning_tree.subtree_repair import SubtreeRepair
 from cases.scenario_loader import ScenarioLoader
 from config.settings import BASE_DIR, CASES_DIR, SCENARIO_FILE_PATTERNS
 from core.graph_model import SpatialGraphModel
 
-ALGORITHMS = [("kruskal", StaticKruskal), ("prim", StaticPrim)]
-MST_KEYS = {"spanning_tree", "static_kruskal", "static_prim", "prim"}
+ALGORITHMS = [
+    ("kruskal", StaticKruskal),
+    ("prim", StaticPrim),
+    ("subtree_repair", SubtreeRepair),
+]
+MST_KEYS = {
+    "spanning_tree",
+    "static_kruskal",
+    "static_prim",
+    "prim",
+    "subtree_repair",
+    "repair",
+}
 
 CASE_09 = CASES_DIR / "case_09_kebocoran_gas.yaml"
 ADVANCED_MST = CASES_DIR / "advanced" / "case_04_mst_sensor_mesh.yaml"
@@ -117,12 +130,19 @@ def test_hasil_adalah_pohon_rentang(path, name, cls):
 
 
 @pytest.mark.parametrize("path", MST_SCENARIOS, ids=lambda p: p.stem)
-def test_total_kruskal_sama_prim_sama_oracle(path):
-    _, _, total_kruskal = _run(StaticKruskal, path)
-    solver_prim, _, total_prim = _run(StaticPrim, path)
+def test_total_semua_algoritma_sama_oracle(path):
+    oracle = None
+    totals = {}
+    for name, cls in ALGORITHMS:
+        solver, _, total = _run(cls, path)
+        if oracle is None:
+            oracle = _oracle_total(solver.graph)
+        totals[name] = total
+        assert total == pytest.approx(oracle), f"{name}: total != oracle"
 
-    assert total_kruskal == pytest.approx(total_prim)
-    assert total_prim == pytest.approx(_oracle_total(solver_prim.graph))
+    first_total = next(iter(totals.values()))
+    for name, total in totals.items():
+        assert total == pytest.approx(first_total), f"{name} != {first_total}"
 
 
 # --------------------------------------------------------------------------
@@ -152,15 +172,14 @@ def _edges_ya_dari_tabel() -> set:
     return result
 
 
-def test_kasus_9_pohon_kruskal_sama_prim_sama_tabel_a():
-    """Dengan aturan seri kontrak, MST Kasus 9 unik: ketiganya harus identik."""
-    _, edges_kruskal, _ = _run(StaticKruskal, CASE_09)
-    _, edges_prim, _ = _run(StaticPrim, CASE_09)
+def test_kasus_9_pohon_semua_algoritma_sama_tabel_a():
+    """Dengan aturan seri kontrak, MST Kasus 9 unik: semua algoritma harus identik."""
     acuan = _edges_ya_dari_tabel()
-
     assert len(acuan) == CASE_09_MST_EDGES, "tabel_edge.md: jumlah edge 'ya' != 21"
-    assert _edge_set(edges_kruskal) == acuan, "Kruskal != tabel_edge.md"
-    assert _edge_set(edges_prim) == acuan, "Prim != tabel_edge.md"
+
+    for name, cls in ALGORITHMS:
+        _, edges, _ = _run(cls, CASE_09)
+        assert _edge_set(edges) == acuan, f"{name} != tabel_edge.md"
 
 
 # --------------------------------------------------------------------------
@@ -232,9 +251,9 @@ def test_event_dinamis_sesuai_oracle(name, cls, target_edge, new_weight):
     assert total == pytest.approx(_oracle_total(solver.graph))
 
 
-def test_event_dinamis_kruskal_sama_prim():
+def test_event_dinamis_semua_algoritma_sama():
     totals = []
-    for cls in (StaticKruskal, StaticPrim):
+    for _, cls in ALGORITHMS:
         solver = cls(_synthetic_model())
         solver.run(0, 5)
         _, total = solver.handle_dynamic_event(
@@ -242,7 +261,33 @@ def test_event_dinamis_kruskal_sama_prim():
         )
         totals.append(total)
 
-    assert totals[0] == pytest.approx(totals[1])
+    for total in totals[1:]:
+        assert totals[0] == pytest.approx(total)
+
+
+@pytest.mark.parametrize("name,cls", [("subtree_repair", SubtreeRepair)])
+def test_event_dinamis_beruntun_sesuai_oracle(name, cls):
+    """Uji rangkaian event dinamis (naik/turun pada tree & non-tree edge)."""
+    solver = cls(_synthetic_model())
+    solver.run(0, 5)
+
+    events = [
+        ((1, 2), 50.0),   # tree edge naik -> perlu pengganti
+        ((2, 3), 0.5),    # non-tree edge turun -> cycle swap
+        ((3, 4), 1.0),    # tree edge turun -> MST tetap
+        ((0, 1), 100.0),  # non-tree edge naik -> MST tetap
+        ((4, 5), 20.0),   # tree edge naik -> diganti (3, 5)
+        ((1, 2), 0.2),    # non-tree edge turun lagi -> cycle swap
+    ]
+    for target_edge, new_weight in events:
+        edges, total = solver.handle_dynamic_event(
+            {"edge": target_edge, "new_weight": new_weight, "start": 0, "goal": 5}
+        )
+        assert len(edges) == 5, f"{name}: jumlah edge != 5 setelah {target_edge}={new_weight}"
+        assert nx.is_tree(_as_tree(solver.graph, edges)), f"{name}: hasil bukan pohon"
+        assert total == pytest.approx(_oracle_total(solver.graph)), (
+            f"{name}: total {total} != oracle setelah {target_edge}={new_weight}"
+        )
 
 
 # --------------------------------------------------------------------------
@@ -252,4 +297,7 @@ def test_registry_alias():
     assert AlgorithmRegistry.resolve("static_prim") == "static_prim"
     assert AlgorithmRegistry.resolve("prim") == "static_prim"
     assert AlgorithmRegistry.resolve("spanning_tree") == "static_kruskal"
+    assert AlgorithmRegistry.resolve("subtree_repair") == "subtree_repair"
+    assert AlgorithmRegistry.resolve("repair") == "subtree_repair"
     assert isinstance(AlgorithmRegistry.create("prim", _synthetic_model()), StaticPrim)
+    assert isinstance(AlgorithmRegistry.create("repair", _synthetic_model()), SubtreeRepair)

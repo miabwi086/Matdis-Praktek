@@ -1,0 +1,1015 @@
+{
+  "metadata": {
+    "case_id": "case_09_kebocoran_gas",
+    "title": "Penanganan Kebocoran Gas Rungkut (Minimum Spanning Tree)",
+    "description": "Pemetaan jaringan pipa gas di kawasan Rungkut (22 persimpangan, 34 segmen pipa) dengan bobot skor risiko usia pipa (1-5) untuk menentukan pohon rentang minimum (MST) dari titik semburan (node 1).",
+    "algorithm": "SubtreeRepair"
+  },
+  "total_steps": 35,
+  "initial_topology": {
+    "nodes": [
+      {
+        "id": 1,
+        "label": "titik semburan (jembatan Jl. Rungkut Madya, Kali Kebon Agung)",
+        "pos": [
+          9.55,
+          3.12
+        ]
+      },
+      {
+        "id": 2,
+        "label": "Zamhuri x Rungkut Madya",
+        "pos": [
+          2.65,
+          3.25
+        ]
+      },
+      {
+        "id": 3,
+        "label": "Asri Barat VII x Rungkut Madya",
+        "pos": [
+          4.28,
+          3.27
+        ]
+      },
+      {
+        "id": 4,
+        "label": "Rungkut Asri x Rungkut Madya",
+        "pos": [
+          8.65,
+          3.19
+        ]
+      },
+      {
+        "id": 5,
+        "label": "Asri Tengah x Rungkut Madya",
+        "pos": [
+          10.69,
+          3.07
+        ]
+      },
+      {
+        "id": 6,
+        "label": "ujung timur (area McDonald's)",
+        "pos": [
+          12.51,
+          3.04
+        ]
+      },
+      {
+        "id": 7,
+        "label": "Raya Rungkut Mapan x Mapan Utara",
+        "pos": [
+          9.57,
+          2.69
+        ]
+      },
+      {
+        "id": 8,
+        "label": "Asri Barat VII x Mapan Utara",
+        "pos": [
+          4.25,
+          2.91
+        ]
+      },
+      {
+        "id": 9,
+        "label": "Asri Barat VII x Asri Barat XIV",
+        "pos": [
+          4.28,
+          4.43
+        ]
+      },
+      {
+        "id": 10,
+        "label": "Rungkut Asri x Asri Barat XIV",
+        "pos": [
+          8.64,
+          4.35
+        ]
+      },
+      {
+        "id": 11,
+        "label": "Asri Tengah x Asri Tengah VI",
+        "pos": [
+          10.68,
+          4.28
+        ]
+      },
+      {
+        "id": 12,
+        "label": "Asri Barat VII x Asri Barat XII",
+        "pos": [
+          4.27,
+          5.98
+        ]
+      },
+      {
+        "id": 13,
+        "label": "Rungkut Asri x Asri Barat XII",
+        "pos": [
+          8.64,
+          5.94
+        ]
+      },
+      {
+        "id": 14,
+        "label": "Asri Tengah x Asri Tengah V",
+        "pos": [
+          10.68,
+          4.97
+        ]
+      },
+      {
+        "id": 15,
+        "label": "Raya Mapan x Mapan Barat II",
+        "pos": [
+          9.57,
+          2.08
+        ]
+      },
+      {
+        "id": 16,
+        "label": "Asri Barat VII x Mapan Barat II",
+        "pos": [
+          4.25,
+          2.16
+        ]
+      },
+      {
+        "id": 17,
+        "label": "Raya Mapan x Mapan Barat III",
+        "pos": [
+          9.57,
+          1.42
+        ]
+      },
+      {
+        "id": 18,
+        "label": "Asri Barat VII x Mapan Barat III",
+        "pos": [
+          4.25,
+          1.47
+        ]
+      },
+      {
+        "id": 19,
+        "label": "Mapan Tengah x Mapan Tengah II",
+        "pos": [
+          10.69,
+          1.73
+        ]
+      },
+      {
+        "id": 20,
+        "label": "Mapan Tengah x Mapan Tengah III",
+        "pos": [
+          10.69,
+          1.14
+        ]
+      },
+      {
+        "id": 21,
+        "label": "Raya Mapan x Mapan Barat IV",
+        "pos": [
+          9.57,
+          0.73
+        ]
+      },
+      {
+        "id": 22,
+        "label": "Asri Barat VII x Mapan Barat IV",
+        "pos": [
+          4.25,
+          0.79
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from": 1,
+        "to": 5,
+        "weight": 5
+      },
+      {
+        "from": 1,
+        "to": 4,
+        "weight": 5
+      },
+      {
+        "from": 1,
+        "to": 7,
+        "weight": 5
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "weight": 3
+      },
+      {
+        "from": 3,
+        "to": 4,
+        "weight": 3
+      },
+      {
+        "from": 4,
+        "to": 7,
+        "weight": 3
+      },
+      {
+        "from": 5,
+        "to": 6,
+        "weight": 3
+      },
+      {
+        "from": 5,
+        "to": 19,
+        "weight": 2
+      },
+      {
+        "from": 7,
+        "to": 15,
+        "weight": 3
+      },
+      {
+        "from": 7,
+        "to": 19,
+        "weight": 4
+      },
+      {
+        "from": 8,
+        "to": 16,
+        "weight": 1
+      },
+      {
+        "from": 8,
+        "to": 7,
+        "weight": 3
+      },
+      {
+        "from": 9,
+        "to": 3,
+        "weight": 2
+      },
+      {
+        "from": 9,
+        "to": 10,
+        "weight": 2
+      },
+      {
+        "from": 10,
+        "to": 4,
+        "weight": 2
+      },
+      {
+        "from": 10,
+        "to": 11,
+        "weight": 2
+      },
+      {
+        "from": 10,
+        "to": 1,
+        "weight": 2
+      },
+      {
+        "from": 11,
+        "to": 14,
+        "weight": 2
+      },
+      {
+        "from": 11,
+        "to": 5,
+        "weight": 2
+      },
+      {
+        "from": 12,
+        "to": 13,
+        "weight": 1
+      },
+      {
+        "from": 12,
+        "to": 9,
+        "weight": 2
+      },
+      {
+        "from": 13,
+        "to": 10,
+        "weight": 2
+      },
+      {
+        "from": 13,
+        "to": 14,
+        "weight": 2
+      },
+      {
+        "from": 15,
+        "to": 19,
+        "weight": 2
+      },
+      {
+        "from": 15,
+        "to": 17,
+        "weight": 3
+      },
+      {
+        "from": 16,
+        "to": 18,
+        "weight": 1
+      },
+      {
+        "from": 16,
+        "to": 15,
+        "weight": 1
+      },
+      {
+        "from": 17,
+        "to": 20,
+        "weight": 1
+      },
+      {
+        "from": 17,
+        "to": 21,
+        "weight": 3
+      },
+      {
+        "from": 18,
+        "to": 22,
+        "weight": 1
+      },
+      {
+        "from": 18,
+        "to": 17,
+        "weight": 1
+      },
+      {
+        "from": 19,
+        "to": 20,
+        "weight": 1
+      },
+      {
+        "from": 20,
+        "to": 21,
+        "weight": 1
+      },
+      {
+        "from": 22,
+        "to": 21,
+        "weight": 1
+      }
+    ]
+  },
+  "raw_quantitative_trace": [
+    {
+      "step": 1,
+      "event_type": "INITIALIZATION",
+      "mutations": {
+        "start_node": 1,
+        "total_edges": 34,
+        "sorted_edges": [
+          [
+            8,
+            16,
+            1.0
+          ],
+          [
+            12,
+            13,
+            1.0
+          ],
+          [
+            15,
+            16,
+            1.0
+          ],
+          [
+            16,
+            18,
+            1.0
+          ],
+          [
+            17,
+            18,
+            1.0
+          ],
+          [
+            17,
+            20,
+            1.0
+          ],
+          [
+            18,
+            22,
+            1.0
+          ],
+          [
+            19,
+            20,
+            1.0
+          ],
+          [
+            20,
+            21,
+            1.0
+          ],
+          [
+            21,
+            22,
+            1.0
+          ],
+          [
+            1,
+            10,
+            2.0
+          ],
+          [
+            3,
+            9,
+            2.0
+          ],
+          [
+            4,
+            10,
+            2.0
+          ],
+          [
+            5,
+            11,
+            2.0
+          ],
+          [
+            5,
+            19,
+            2.0
+          ],
+          [
+            9,
+            10,
+            2.0
+          ],
+          [
+            9,
+            12,
+            2.0
+          ],
+          [
+            10,
+            11,
+            2.0
+          ],
+          [
+            10,
+            13,
+            2.0
+          ],
+          [
+            11,
+            14,
+            2.0
+          ],
+          [
+            13,
+            14,
+            2.0
+          ],
+          [
+            15,
+            19,
+            2.0
+          ],
+          [
+            2,
+            3,
+            3.0
+          ],
+          [
+            3,
+            4,
+            3.0
+          ],
+          [
+            4,
+            7,
+            3.0
+          ],
+          [
+            5,
+            6,
+            3.0
+          ],
+          [
+            7,
+            8,
+            3.0
+          ],
+          [
+            7,
+            15,
+            3.0
+          ],
+          [
+            15,
+            17,
+            3.0
+          ],
+          [
+            17,
+            21,
+            3.0
+          ],
+          [
+            7,
+            19,
+            4.0
+          ],
+          [
+            1,
+            4,
+            5.0
+          ],
+          [
+            1,
+            5,
+            5.0
+          ],
+          [
+            1,
+            7,
+            5.0
+          ]
+        ],
+        "strategy": "ROOTED_SUBTREE_REPAIR"
+      }
+    },
+    {
+      "step": 2,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          1,
+          10
+        ],
+        "weight": 2.0,
+        "current_mst_count": 1,
+        "total_cost": 2.0,
+        "parent": 1,
+        "depth": 1
+      }
+    },
+    {
+      "step": 3,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          10,
+          4
+        ],
+        "weight": 2.0,
+        "current_mst_count": 2,
+        "total_cost": 4.0,
+        "parent": 10,
+        "depth": 2
+      }
+    },
+    {
+      "step": 4,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          10,
+          9
+        ],
+        "weight": 2.0,
+        "current_mst_count": 3,
+        "total_cost": 6.0,
+        "parent": 10,
+        "depth": 2
+      }
+    },
+    {
+      "step": 5,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          9,
+          3
+        ],
+        "weight": 2.0,
+        "current_mst_count": 4,
+        "total_cost": 8.0,
+        "parent": 9,
+        "depth": 3
+      }
+    },
+    {
+      "step": 6,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          9,
+          12
+        ],
+        "weight": 2.0,
+        "current_mst_count": 5,
+        "total_cost": 10.0,
+        "parent": 9,
+        "depth": 3
+      }
+    },
+    {
+      "step": 7,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          12,
+          13
+        ],
+        "weight": 1.0,
+        "current_mst_count": 6,
+        "total_cost": 11.0,
+        "parent": 12,
+        "depth": 4
+      }
+    },
+    {
+      "step": 8,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          10,
+          11
+        ],
+        "weight": 2.0,
+        "current_mst_count": 7,
+        "total_cost": 13.0,
+        "parent": 10,
+        "depth": 2
+      }
+    },
+    {
+      "step": 9,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          11,
+          5
+        ],
+        "weight": 2.0,
+        "current_mst_count": 8,
+        "total_cost": 15.0,
+        "parent": 11,
+        "depth": 3
+      }
+    },
+    {
+      "step": 10,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          5,
+          19
+        ],
+        "weight": 2.0,
+        "current_mst_count": 9,
+        "total_cost": 17.0,
+        "parent": 5,
+        "depth": 4
+      }
+    },
+    {
+      "step": 11,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          19,
+          20
+        ],
+        "weight": 1.0,
+        "current_mst_count": 10,
+        "total_cost": 18.0,
+        "parent": 19,
+        "depth": 5
+      }
+    },
+    {
+      "step": 12,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          20,
+          17
+        ],
+        "weight": 1.0,
+        "current_mst_count": 11,
+        "total_cost": 19.0,
+        "parent": 20,
+        "depth": 6
+      }
+    },
+    {
+      "step": 13,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          17,
+          18
+        ],
+        "weight": 1.0,
+        "current_mst_count": 12,
+        "total_cost": 20.0,
+        "parent": 17,
+        "depth": 7
+      }
+    },
+    {
+      "step": 14,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          18,
+          16
+        ],
+        "weight": 1.0,
+        "current_mst_count": 13,
+        "total_cost": 21.0,
+        "parent": 18,
+        "depth": 8
+      }
+    },
+    {
+      "step": 15,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          16,
+          8
+        ],
+        "weight": 1.0,
+        "current_mst_count": 14,
+        "total_cost": 22.0,
+        "parent": 16,
+        "depth": 9
+      }
+    },
+    {
+      "step": 16,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          16,
+          15
+        ],
+        "weight": 1.0,
+        "current_mst_count": 15,
+        "total_cost": 23.0,
+        "parent": 16,
+        "depth": 9
+      }
+    },
+    {
+      "step": 17,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          18,
+          22
+        ],
+        "weight": 1.0,
+        "current_mst_count": 16,
+        "total_cost": 24.0,
+        "parent": 18,
+        "depth": 8
+      }
+    },
+    {
+      "step": 18,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          20,
+          21
+        ],
+        "weight": 1.0,
+        "current_mst_count": 17,
+        "total_cost": 25.0,
+        "parent": 20,
+        "depth": 6
+      }
+    },
+    {
+      "step": 19,
+      "event_type": "EDGE_REJECTED",
+      "mutations": {
+        "rejected_edge": [
+          22,
+          21
+        ],
+        "weight": 1.0,
+        "reason": "CYCLE"
+      }
+    },
+    {
+      "step": 20,
+      "event_type": "EDGE_REJECTED",
+      "mutations": {
+        "rejected_edge": [
+          10,
+          13
+        ],
+        "weight": 2.0,
+        "reason": "CYCLE"
+      }
+    },
+    {
+      "step": 21,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          11,
+          14
+        ],
+        "weight": 2.0,
+        "current_mst_count": 18,
+        "total_cost": 27.0,
+        "parent": 11,
+        "depth": 3
+      }
+    },
+    {
+      "step": 22,
+      "event_type": "EDGE_REJECTED",
+      "mutations": {
+        "rejected_edge": [
+          13,
+          14
+        ],
+        "weight": 2.0,
+        "reason": "CYCLE"
+      }
+    },
+    {
+      "step": 23,
+      "event_type": "EDGE_REJECTED",
+      "mutations": {
+        "rejected_edge": [
+          19,
+          15
+        ],
+        "weight": 2.0,
+        "reason": "CYCLE"
+      }
+    },
+    {
+      "step": 24,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          3,
+          2
+        ],
+        "weight": 3.0,
+        "current_mst_count": 19,
+        "total_cost": 30.0,
+        "parent": 3,
+        "depth": 4
+      }
+    },
+    {
+      "step": 25,
+      "event_type": "EDGE_REJECTED",
+      "mutations": {
+        "rejected_edge": [
+          4,
+          3
+        ],
+        "weight": 3.0,
+        "reason": "CYCLE"
+      }
+    },
+    {
+      "step": 26,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          4,
+          7
+        ],
+        "weight": 3.0,
+        "current_mst_count": 20,
+        "total_cost": 33.0,
+        "parent": 4,
+        "depth": 3
+      }
+    },
+    {
+      "step": 27,
+      "event_type": "EDGE_ADDED",
+      "mutations": {
+        "added_edge": [
+          5,
+          6
+        ],
+        "weight": 3.0,
+        "current_mst_count": 21,
+        "total_cost": 36.0,
+        "parent": 5,
+        "depth": 4
+      }
+    },
+    {
+      "step": 28,
+      "event_type": "EDGE_REJECTED",
+      "mutations": {
+        "rejected_edge": [
+          8,
+          7
+        ],
+        "weight": 3.0,
+        "reason": "CYCLE"
+      }
+    },
+    {
+      "step": 29,
+      "event_type": "EDGE_REJECTED",
+      "mutations": {
+        "rejected_edge": [
+          15,
+          7
+        ],
+        "weight": 3.0,
+        "reason": "CYCLE"
+      }
+    },
+    {
+      "step": 30,
+      "event_type": "EDGE_REJECTED",
+      "mutations": {
+        "rejected_edge": [
+          17,
+          15
+        ],
+        "weight": 3.0,
+        "reason": "CYCLE"
+      }
+    },
+    {
+      "step": 31,
+      "event_type": "EDGE_REJECTED",
+      "mutations": {
+        "rejected_edge": [
+          17,
+          21
+        ],
+        "weight": 3.0,
+        "reason": "CYCLE"
+      }
+    },
+    {
+      "step": 32,
+      "event_type": "EDGE_REJECTED",
+      "mutations": {
+        "rejected_edge": [
+          19,
+          7
+        ],
+        "weight": 4.0,
+        "reason": "CYCLE"
+      }
+    },
+    {
+      "step": 33,
+      "event_type": "EDGE_REJECTED",
+      "mutations": {
+        "rejected_edge": [
+          1,
+          4
+        ],
+        "weight": 5.0,
+        "reason": "CYCLE"
+      }
+    },
+    {
+      "step": 34,
+      "event_type": "EDGE_REJECTED",
+      "mutations": {
+        "rejected_edge": [
+          1,
+          5
+        ],
+        "weight": 5.0,
+        "reason": "CYCLE"
+      }
+    },
+    {
+      "step": 35,
+      "event_type": "EDGE_REJECTED",
+      "mutations": {
+        "rejected_edge": [
+          1,
+          7
+        ],
+        "weight": 5.0,
+        "reason": "CYCLE"
+      }
+    }
+  ]
+}

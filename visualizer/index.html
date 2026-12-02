@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./assets/css/style.css" />
+  <link rel="stylesheet" href="./assets/css/style.css?v=3" />
 </head>
 <body>
   <div class="app-shell">
@@ -31,6 +31,10 @@
             <span class="seg-dot prim-dot"></span>
             Prim
           </button>
+          <button type="button" class="seg-btn" id="btnAlgoRepair" data-dataset="subtree_repair" title="Putar trace Algoritma Subtree Repair (Rooted Cut &amp; LCA)">
+            <span class="seg-dot repair-dot"></span>
+            Subtree Repair
+          </button>
         </div>
 
         <div class="dataset-picker">
@@ -38,6 +42,7 @@
           <select id="datasetSelect" title="Pilih sumber data trace JSON">
             <option value="kruskal">kasus9_kruskal.json (Kruskal)</option>
             <option value="prim">kasus9_prim.json (Prim)</option>
+            <option value="subtree_repair">kasus9_subtree_repair.json (Subtree Repair)</option>
             <option value="sample">sample_mst.json (Sample A)</option>
           </select>
         </div>
@@ -47,8 +52,8 @@
           Muat JSON
         </button>
 
-        <button type="button" class="btn btn-accent" id="btnOpenCompare" title="Lihat tabel & analisis perbandingan Kruskal vs Prim">
-          Bandingkan Kruskal vs Prim
+        <button type="button" class="btn btn-accent" id="btnOpenCompare" title="Lihat tabel &amp; analisis perbandingan 3 algoritma MST">
+          Bandingkan Algoritma
         </button>
       </div>
     </header>
@@ -262,7 +267,7 @@
             Info Graf
           </button>
           <button type="button" class="tab-btn" id="tabBtnCompare" data-tab="compare" role="tab" aria-selected="false">
-            Kruskal vs Prim
+            Perbandingan
           </button>
         </div>
 
@@ -328,7 +333,7 @@
       <div class="modal-header">
         <div>
           <span class="case-badge">Analisis Komparatif MST</span>
-          <h2 id="compareModalTitle">Perbandingan Algoritma Kruskal vs Prim — Kasus 9</h2>
+          <h2 id="compareModalTitle">Perbandingan Algoritma MST — Kasus 9</h2>
         </div>
         <button type="button" class="modal-close" id="btnCloseCompare" aria-label="Tutup jendela perbandingan">✕</button>
       </div>
@@ -338,6 +343,6 @@
     </div>
   </div>
 
-  <script src="./assets/js/replayer-engine.js"></script>
+  <script src="./assets/js/replayer-engine.js?v=3"></script>
 </body>
 </html>

@@ -13,6 +13,7 @@
   const DATASET_URLS = {
     kruskal: "./samples/kasus9_kruskal.json",
     prim: "./samples/kasus9_prim.json",
+    subtree_repair: "./samples/kasus9_subtree_repair.json",
     sample: "./samples/sample_mst.json",
   };
   const COMPARISON_URL = "./samples/perbandingan.json";
@@ -62,6 +63,8 @@
     caseDescription: document.getElementById("caseDescription"),
     btnAlgoKruskal: document.getElementById("btnAlgoKruskal"),
     btnAlgoPrim: document.getElementById("btnAlgoPrim"),
+    btnAlgoRepair: document.getElementById("btnAlgoRepair"),
+    algoSegButtons: document.querySelectorAll(".algo-segmented .seg-btn[data-dataset]"),
     datasetSelect: document.getElementById("datasetSelect"),
     fileUploadInput: document.getElementById("fileUploadInput"),
     btnUploadJson: document.getElementById("btnUploadJson"),
@@ -189,7 +192,10 @@
   // --- Data Loading ---
   async function fetchJsonCached(key, url) {
     if (state.cache[key]) return state.cache[key];
-    const res = await fetch(url);
+    if (!url) {
+      throw new Error(`Dataset "${key}" tidak dikenali.`);
+    }
+    const res = await fetch(url, { cache: "no-store" });
     if (!res.ok) {
       throw new Error(`HTTP ${res.status} saat memuat ${url}`);
     }
@@ -244,13 +250,18 @@
 
   async function preloadComparisonResources() {
     try {
-      const [compRes, kruskalData, primData] = await Promise.all([
-        fetch(COMPARISON_URL).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      const [compRes, kruskalData, primData, repairData] = await Promise.all([
+        fetch(COMPARISON_URL, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
         fetchJsonCached("kruskal", DATASET_URLS.kruskal).catch(() => null),
         fetchJsonCached("prim", DATASET_URLS.prim).catch(() => null),
+        fetchJsonCached("subtree_repair", DATASET_URLS.subtree_repair).catch(() => null),
       ]);
       state.comparisonData = compRes;
-      renderComparisonViews(compRes, kruskalData, primData);
+      renderComparisonViews(compRes, {
+        kruskal: kruskalData,
+        prim: primData,
+        subtree_repair: repairData,
+      });
     } catch (e) {
       console.warn("Gagal memuat perbandingan tambahan:", e);
     }
@@ -258,8 +269,9 @@
 
   function syncHeaderControls(datasetKey) {
     dom.datasetSelect.value = datasetKey;
-    dom.btnAlgoKruskal.classList.toggle("active", datasetKey === "kruskal");
-    dom.btnAlgoPrim.classList.toggle("active", datasetKey === "prim");
+    dom.algoSegButtons.forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.dataset === datasetKey);
+    });
   }
 
   // --- Topology Coordinate Mapping ---
@@ -663,6 +675,21 @@
           st.mstOrder = mstCount;
         }
         activeEdgeKey = k;
+      } else if (ev === "EDGE_REMOVED" && Array.isArray(mut.removed_edge)) {
+        const [u, v] = mut.removed_edge;
+        const k = canonicalEdgeKey(u, v);
+        if (edgeStatus.has(k)) {
+          const st = edgeStatus.get(k);
+          if (st.status === "added") {
+            mstCount = Math.max(0, mstCount - 1);
+            totalCost = Math.max(0, totalCost - Number(mut.weight ?? st.weight ?? 0));
+          }
+          st.status = "rejected";
+          st.stepChanged = entry.step;
+          st.mstOrder = null;
+          st.reason = mut.reason || "REMOVED";
+        }
+        activeEdgeKey = k;
       } else if (ev === "EDGE_REJECTED" && Array.isArray(mut.rejected_edge)) {
         const [u, v] = mut.rejected_edge;
         const k = canonicalEdgeKey(u, v);
@@ -724,6 +751,15 @@
       );
     }
 
+    if (ev === "EDGE_REMOVED" && Array.isArray(m.removed_edge)) {
+      const [u, v] = m.removed_edge;
+      return (
+        `Segmen pipa <strong>${escapeHtml(nodeNameWithId(u))} ↔ ${escapeHtml(nodeNameWithId(v))}</strong> ` +
+        `(skor <strong>${formatNumber(m.weight)}</strong>) <strong>dilepas dari MST</strong> ` +
+        `(alasan: <code>${escapeHtml(m.reason || "REMOVED")}</code>) untuk diganti sisi yang lebih optimal.`
+      );
+    }
+
     if (ev === "UPDATE_WEIGHT_EVENT" && Array.isArray(m.target_edge)) {
       const [u, v] = m.target_edge;
       return (
@@ -743,6 +779,8 @@
         return "pill-added";
       case "EDGE_REJECTED":
         return "pill-rejected";
+      case "EDGE_REMOVED":
+        return "pill-removed";
       case "UPDATE_WEIGHT_EVENT":
         return "pill-update";
       default:
@@ -923,6 +961,8 @@
       let cls = "step-tick ";
       if (entry.event_type === "INITIALIZATION") cls += "tick-init";
       else if (entry.event_type === "EDGE_ADDED") cls += "tick-added";
+      else if (entry.event_type === "EDGE_REMOVED") cls += "tick-removed";
+      else if (entry.event_type === "UPDATE_WEIGHT_EVENT") cls += "tick-update";
       else cls += "tick-rejected";
       tick.className = cls;
       tick.title = `Step ${entry.step}: ${entry.event_type}`;
@@ -974,17 +1014,25 @@
 
       if (entry.event_type === "INITIALIZATION") {
         desc = m.start_node !== undefined
-          ? `Mulai Prim dari Node ${m.start_node} (${m.total_edges} kandidat pipa)`
+          ? `Mulai dari Node ${m.start_node} (${m.total_edges} kandidat pipa)`
           : `Urutkan ${m.total_edges} segmen pipa berdasarkan bobot risiko`;
-        metaLine = `total_edges: ${m.total_edges}`;
+        metaLine = `total_edges: ${m.total_edges}` + (m.strategy ? ` | ${m.strategy}` : "");
       } else if (entry.event_type === "EDGE_ADDED") {
         const [u, v] = m.added_edge || ["?", "?"];
         desc = `Tambah pipa <strong>${u} ↔ ${v}</strong> (skor ${formatNumber(m.weight)})`;
         metaLine = `mst_count: ${m.current_mst_count} | total_cost: ${formatNumber(m.total_cost)}`;
+      } else if (entry.event_type === "EDGE_REMOVED") {
+        const [u, v] = m.removed_edge || ["?", "?"];
+        desc = `Lepas pipa <strong>${u} ↔ ${v}</strong> (skor ${formatNumber(m.weight)})`;
+        metaLine = `reason: "${m.reason || "REMOVED"}"`;
       } else if (entry.event_type === "EDGE_REJECTED") {
         const [u, v] = m.rejected_edge || ["?", "?"];
         desc = `Tolak pipa <strong>${u} ↔ ${v}</strong> (skor ${formatNumber(m.weight)})`;
         metaLine = `reason: "${m.reason || "CYCLE"}"`;
+      } else if (entry.event_type === "UPDATE_WEIGHT_EVENT") {
+        const [u, v] = m.target_edge || ["?", "?"];
+        desc = `Bobot pipa <strong>${u} ↔ ${v}</strong>: ${formatNumber(m.old_weight)} → ${formatNumber(m.new_weight)}`;
+        metaLine = `dynamic_event`;
       } else {
         desc = entry.event_type;
         metaLine = JSON.stringify(m);
@@ -1206,97 +1254,106 @@
   }
 
   // --- Comparison Views (Sidebar Tab + Full Modal) ---
-  function renderComparisonViews(comp, kruskalTrace, primTrace) {
-    const kStats = comp?.algorithms?.kruskal || {
-      mst_edges: 21,
-      total_cost: 36,
-      steps: 35,
-      edges_rejected: 13,
-      median_ms: 0.3708,
-      min_ms: 0.3654,
-    };
-    const pStats = comp?.algorithms?.prim || {
-      mst_edges: 21,
-      total_cost: 36,
-      steps: 35,
-      edges_rejected: 13,
-      median_ms: 0.413,
-      min_ms: 0.4008,
-    };
+  function renderComparisonViews(comp, traces = {}) {
+    const algoSpecs = [
+      {
+        key: "kruskal",
+        name: "Kruskal",
+        structure: "Union-Find (Disjoint Set)",
+        strategy: "Global sort (statis)",
+        fallback: { mst_edges: 21, total_cost: 36, steps: 35, edges_rejected: 13, median_ms: 0.41, min_ms: 0.36 },
+      },
+      {
+        key: "prim",
+        name: "Prim",
+        structure: "Min-Heap (Priority Queue)",
+        strategy: "Tumbuh dari Node 1 (statis)",
+        fallback: { mst_edges: 21, total_cost: 36, steps: 35, edges_rejected: 13, median_ms: 0.45, min_ms: 0.40 },
+      },
+      {
+        key: "subtree_repair",
+        name: "Subtree Repair",
+        structure: "Rooted Tree + Cut & LCA",
+        strategy: "Tumbuh dari Node 1 + repair lokal",
+        fallback: { mst_edges: 21, total_cost: 36, steps: 35, edges_rejected: 13, median_ms: 0.51, min_ms: 0.44 },
+      },
+    ];
 
-    const kAdded = (kruskalTrace?.raw_quantitative_trace || []).filter((s) => s.event_type === "EDGE_ADDED");
-    const pAdded = (primTrace?.raw_quantitative_trace || []).filter((s) => s.event_type === "EDGE_ADDED");
+    const statsByKey = {};
+    const addedByKey = {};
+    for (const spec of algoSpecs) {
+      statsByKey[spec.key] = comp?.algorithms?.[spec.key] || spec.fallback;
+      addedByKey[spec.key] = (traces[spec.key]?.raw_quantitative_trace || []).filter(
+        (s) => s.event_type === "EDGE_ADDED"
+      );
+    }
 
+    const headerCols = algoSpecs.map((s) => `<th>${s.name}</th>`).join("");
     const metricsTableHtml = `
-      <table class="compare-table">
-        <thead>
-          <tr>
-            <th>Metrik Pengujian</th>
-            <th>Kruskal</th>
-            <th>Prim</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>Struktur Data Inti</td>
-            <td>Union-Find (Disjoint Set)</td>
-            <td>Min-Heap (Priority Queue)</td>
-          </tr>
-          <tr>
-            <td>Strategi Pertumbuhan</td>
-            <td>Global (urut semua bobot)</td>
-            <td>Lokal (tumbuh dari Node 1)</td>
-          </tr>
-          <tr>
-            <td>Jumlah Sisi MST (N − 1)</td>
-            <td class="mono"><strong>${kStats.mst_edges}</strong></td>
-            <td class="mono"><strong>${pStats.mst_edges}</strong></td>
-          </tr>
-          <tr>
-            <td>Total Skor Risiko (Bobot)</td>
-            <td class="mono text-red"><strong>${formatNumber(kStats.total_cost)}</strong></td>
-            <td class="mono text-red"><strong>${formatNumber(pStats.total_cost)}</strong></td>
-          </tr>
-          <tr>
-            <td>Total Step Kuantitatif</td>
-            <td class="mono">${kStats.steps}</td>
-            <td class="mono">${pStats.steps}</td>
-          </tr>
-          <tr>
-            <td>Edge Ditolak (Siklus)</td>
-            <td class="mono">${kStats.edges_rejected}</td>
-            <td class="mono">${pStats.edges_rejected}</td>
-          </tr>
-          <tr>
-            <td>Waktu Eksekusi Median</td>
-            <td class="mono">${Number(kStats.median_ms).toFixed(4)} ms</td>
-            <td class="mono">${Number(pStats.median_ms).toFixed(4)} ms</td>
-          </tr>
-          <tr>
-            <td>Waktu Eksekusi Minimum</td>
-            <td class="mono">${Number(kStats.min_ms).toFixed(4)} ms</td>
-            <td class="mono">${Number(pStats.min_ms).toFixed(4)} ms</td>
-          </tr>
-        </tbody>
-      </table>
+      <div style="overflow-x:auto">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Metrik</th>
+              ${headerCols}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Struktur Data</td>
+              ${algoSpecs.map((s) => `<td>${s.structure}</td>`).join("")}
+            </tr>
+            <tr>
+              <td>Strategi</td>
+              ${algoSpecs.map((s) => `<td>${s.strategy}</td>`).join("")}
+            </tr>
+            <tr>
+              <td>Sisi MST (N − 1)</td>
+              ${algoSpecs.map((s) => `<td class="mono"><strong>${statsByKey[s.key].mst_edges}</strong></td>`).join("")}
+            </tr>
+            <tr>
+              <td>Total Skor Risiko</td>
+              ${algoSpecs.map((s) => `<td class="mono text-red"><strong>${formatNumber(statsByKey[s.key].total_cost)}</strong></td>`).join("")}
+            </tr>
+            <tr>
+              <td>Total Step</td>
+              ${algoSpecs.map((s) => `<td class="mono">${statsByKey[s.key].steps}</td>`).join("")}
+            </tr>
+            <tr>
+              <td>Edge Ditolak</td>
+              ${algoSpecs.map((s) => `<td class="mono">${statsByKey[s.key].edges_rejected}</td>`).join("")}
+            </tr>
+            <tr>
+              <td>Waktu Median</td>
+              ${algoSpecs.map((s) => `<td class="mono">${Number(statsByKey[s.key].median_ms).toFixed(4)} ms</td>`).join("")}
+            </tr>
+            <tr>
+              <td>Waktu Minimum</td>
+              ${algoSpecs.map((s) => `<td class="mono">${Number(statsByKey[s.key].min_ms).toFixed(4)} ms</td>`).join("")}
+            </tr>
+          </tbody>
+        </table>
+      </div>
     `;
 
     dom.sidebarCompareContent.innerHTML = `
       <div class="compare-callout">
-        <strong>Verifikasi Kebenaran MST:</strong> Kedua algoritma menghasilkan tepat <strong>21 segmen pipa</strong>
+        <strong>Verifikasi Kebenaran MST:</strong> Ketiga algoritma menghasilkan tepat <strong>21 segmen pipa</strong>
         tanpa siklus dengan <strong>total bobot identik = 36</strong>.
       </div>
       ${metricsTableHtml}
       <div class="compare-note-card">
-        <h4>Mengapa Animasi Keduanya Berbeda?</h4>
+        <h4>Perbedaan Pendekatan 3 Algoritma</h4>
         <p style="margin:0">
-          <strong>Kruskal</strong> langsung mengambil seluruh pipa termurah (skor 1) di selatan & utara secara terpisah lalu menyatukannya,
-          sedangkan <strong>Prim</strong> menjalar secara kontinu mulai dari <strong>Node 1 (Titik Semburan)</strong> lewat pipa <code>1–10</code> (skor 2).
+          <strong>Kruskal</strong> mengurutkan semua pipa secara global, sedangkan <strong>Prim</strong> dan <strong>Subtree Repair</strong>
+          menumbuhkan pohon berakar dari <strong>Node 1 (Titik Semburan)</strong>; <strong>Subtree Repair</strong> menjaga struktur
+          <code>parent</code> &amp; <code>depth</code> agar perubahan bobot dinamis cukup memperbaiki subpohon terdampak secara lokal.
         </p>
       </div>
-      <div style="display:flex;gap:8px">
-        <button type="button" class="btn btn-outline" id="sideSwitchKruskal" style="flex:1;justify-content:center">Putar Kruskal</button>
-        <button type="button" class="btn btn-outline" id="sideSwitchPrim" style="flex:1;justify-content:center">Putar Prim</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">
+        <button type="button" class="btn btn-outline" id="sideSwitchKruskal" style="justify-content:center">Kruskal</button>
+        <button type="button" class="btn btn-outline" id="sideSwitchPrim" style="justify-content:center">Prim</button>
+        <button type="button" class="btn btn-outline" id="sideSwitchRepair" style="justify-content:center">Subtree Repair</button>
       </div>
       <button type="button" class="btn btn-accent" id="sideOpenFullModal" style="justify-content:center">
         Buka Tabel Urutan 21 Sisi MST Lengkap
@@ -1305,42 +1362,48 @@
 
     document.getElementById("sideSwitchKruskal")?.addEventListener("click", () => loadDataset("kruskal"));
     document.getElementById("sideSwitchPrim")?.addEventListener("click", () => loadDataset("prim"));
+    document.getElementById("sideSwitchRepair")?.addEventListener("click", () => loadDataset("subtree_repair"));
     document.getElementById("sideOpenFullModal")?.addEventListener("click", () => {
       dom.compareModal.hidden = false;
     });
 
     // Build step-by-step 21 MST edges order table for Modal
-    const maxLen = Math.max(kAdded.length, pAdded.length);
+    const maxLen = Math.max(...algoSpecs.map((s) => addedByKey[s.key].length), 0);
     let orderRows = "";
     for (let i = 0; i < maxLen; i++) {
-      const km = kAdded[i]?.mutations;
-      const pm = pAdded[i]?.mutations;
-      const kCell = km
-        ? `<span class="mono"><strong>${km.added_edge[0]} ↔ ${km.added_edge[1]}</strong> (w=${formatNumber(km.weight)}, step ${kAdded[i].step}, ∑=${formatNumber(km.total_cost)})</span>`
-        : "—";
-      const pCell = pm
-        ? `<span class="mono"><strong>${pm.added_edge[0]} ↔ ${pm.added_edge[1]}</strong> (w=${formatNumber(pm.weight)}, step ${pAdded[i].step}, ∑=${formatNumber(pm.total_cost)})</span>`
-        : "—";
-      orderRows += `<tr><td class="mono">#${i + 1}</td><td>${kCell}</td><td>${pCell}</td></tr>`;
+      const cells = algoSpecs.map((s) => {
+        const entry = addedByKey[s.key][i];
+        const m = entry?.mutations;
+        return m
+          ? `<td><span class="mono"><strong>${m.added_edge[0]} ↔ ${m.added_edge[1]}</strong> (w=${formatNumber(m.weight)}, ∑=${formatNumber(m.total_cost)})</span></td>`
+          : "<td>—</td>";
+      }).join("");
+      orderRows += `<tr><td class="mono">#${i + 1}</td>${cells}</tr>`;
     }
 
     dom.compareModalBody.innerHTML = `
       <div class="compare-callout">
         <strong>Kesimpulan Eksperimen Kasus 9 (${comp?.nodes ?? 22} Node, ${comp?.graph_edges ?? 34} Edge, ${comp?.repeats ?? 200}x Benchmark):</strong>
-        Baik <strong>StaticKruskal</strong> maupun <strong>StaticPrim</strong> memilih himpunan 21 segmen pipa yang sama persis dengan total skor risiko minimum <strong>36</strong>, menghindari ketiga pipa kritis berusia &gt;35 tahun di sekitar titik semburan (<code>1–4</code>, <code>1–5</code>, dan <code>1–7</code> yang berbobot 5).
+        Ketiga algoritma (<strong>StaticKruskal</strong>, <strong>StaticPrim</strong>, dan <strong>SubtreeRepair</strong>) memilih himpunan 21 segmen pipa yang sama persis dengan total skor risiko minimum <strong>36</strong>, menghindari ketiga pipa kritis berusia &gt;35 tahun di sekitar titik semburan (<code>1–4</code>, <code>1–5</code>, dan <code>1–7</code> yang berbobot 5).
       </div>
 
       <div class="modal-grid-2">
         <div class="compare-note-card">
-          <h4>Karakteristik Kruskal pada Kasus 9</h4>
+          <h4>Kruskal (Baseline Global)</h4>
           <p style="margin:0">
-            Mengurutkan seluruh 34 pipa dari skor 1 hingga 5 (kompleksitas <code>O(E log E)</code>). Pipa <em>service line</em> PE di area Mapan Barat &amp; Asri Barat (skor 1) langsung diamankan terlebih dahulu sebelum tersambung ke koridor utama.
+            Mengurutkan seluruh 34 pipa dari skor 1 hingga 5 dengan <em>Union-Find</em> (<code>O(E log E)</code>). Saat terjadi perubahan bobot dinamis, menghitung ulang MST dari awal.
           </p>
         </div>
         <div class="compare-note-card">
-          <h4>Karakteristik Prim pada Kasus 9</h4>
+          <h4>Prim (Baseline Lokal)</h4>
           <p style="margin:0">
-            Menumbuhkan satu pohon terhubung dari <strong>Node 1 (Titik Semburan Jembatan Rungkut Madya)</strong> menggunakan <em>min-heap</em> (<code>O(E log V)</code>). Langsung mengamankan jalur keluar paling aman dari sumber bocor melalui <code>1 ↔ 10</code> (skor 2).
+            Menumbuhkan satu pohon terhubung dari <strong>Node 1 (Titik Semburan)</strong> menggunakan <em>min-heap</em> (<code>O(E log V)</code>), langsung mengamankan jalur <code>1 ↔ 10</code> (skor 2).
+          </p>
+        </div>
+        <div class="compare-note-card" style="grid-column: 1 / -1;">
+          <h4>Subtree Repair (Dinamis — Lokal Cut &amp; LCA)</h4>
+          <p style="margin:0">
+            Menjaga pohon berakar (<code>parent</code> &amp; <code>depth</code>) dari Node 1. Saat bobot edge pohon naik, hanya mengisolasi &amp; memindai potongan subpohon yang terlepas lalu me-<em>re-root</em> subpohon tersebut; saat bobot edge non-pohon turun, menukar edge terberat pada siklus fundamental via LCA.
           </p>
         </div>
       </div>
@@ -1348,14 +1411,15 @@
       ${metricsTableHtml}
 
       <div>
-        <h3 style="margin:0 0 8px;font-size:14px">Perbandingan Urutan Penambahan 21 Sisi MST (Kruskal vs Prim)</h3>
+        <h3 style="margin:0 0 8px;font-size:14px">Perbandingan Urutan Penambahan 21 Sisi MST (Kruskal vs Prim vs Subtree Repair)</h3>
         <div class="order-table-wrap">
           <table class="compare-table">
             <thead>
               <tr>
-                <th>Urutan MST</th>
-                <th>Pilihan Kruskal (Global Sort)</th>
-                <th>Pilihan Prim (Mulai dari Node 1)</th>
+                <th>Urutan</th>
+                <th>Kruskal</th>
+                <th>Prim</th>
+                <th>Subtree Repair</th>
               </tr>
             </thead>
             <tbody>${orderRows}</tbody>
@@ -1387,8 +1451,9 @@
 
   function bindEvents() {
     // Algorithm segmented buttons & select
-    dom.btnAlgoKruskal.addEventListener("click", () => loadDataset("kruskal"));
-    dom.btnAlgoPrim.addEventListener("click", () => loadDataset("prim"));
+    dom.algoSegButtons.forEach((btn) => {
+      btn.addEventListener("click", () => loadDataset(btn.dataset.dataset));
+    });
     dom.datasetSelect.addEventListener("change", (e) => loadDataset(e.target.value));
 
     // Upload custom JSON

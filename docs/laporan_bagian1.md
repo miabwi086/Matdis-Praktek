@@ -24,8 +24,13 @@ Insiden kebocoran gas di kawasan Rungkut menuntut pemetaan dan pengamanan jaring
 | **4** | 31–35 tahun | 1 | `7–19` (Raya Rungkut Mapan x Mapan Utara–Mapan Tengah x Mapan Tengah II) |
 | **5** | >35 tahun | 3 | `1–5` (titik semburan–Asri Tengah x Rungkut Madya), `1–4` (titik semburan–Rungkut Asri x Rungkut Madya), `1–7` (titik semburan–Raya Rungkut Mapan x Mapan Utara, `?`) |
 
-## 4. Catatan Asumsi
+## 4. Hasil Pemetaan MST
+
+![MST Kasus 9, total bobot 36 (21 sisi)](peta_mst.png)
+
+## 5. Catatan Asumsi
 
 1. **Skor usia pipa adalah asumsi:** Nilai bobot risiko `1`–`5` pada setiap segmen pipa merupakan asumsi pemodelan berdasarkan pembagian rentang usia pipa, bukan data inventaris teknis resmi perusahaan utilitas.
 2. **Pembacaan topologi peta:** Edge `10–1` (skor 2) dan `1–7` (skor 5) bertanda `?` karena sambungannya pada peta masih perlu dikonfirmasi ulang, sedangkan segmen `3–8` belum dimasukkan ke graf karena keberadaannya belum pasti (perlu dicek).
 3. **Arah sumbu koordinat:** Koordinat `pos` pada skenario ditransformasikan dari koordinat piksel peta menjadi `[x/100, (800-y)/100]` agar sumbu $y$ mengarah ke atas sesuai konvensi Matplotlib.
+4. **Ketergantungan aturan seri (*tie-breaking*):** Himpunan edge yang terpilih ke dalam MST dapat berbeda apabila aturan seri yang digunakan berbeda, namun total bobot minimumnya selalu **36**.

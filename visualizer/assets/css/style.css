@@ -196,6 +196,10 @@ body {
   background: var(--brand-blue);
 }
 
+.repair-dot {
+  background: #7c3aed;
+}
+
 .dataset-picker select {
   height: 34px;
   padding: 0 10px;
@@ -408,6 +412,11 @@ body {
 .pill-update {
   background: #fef3c7;
   color: #92400e;
+}
+
+.pill-removed {
+  background: #f3e8ff;
+  color: #6b21a8;
 }
 
 /* CANVAS SHELL */
@@ -951,6 +960,14 @@ body {
 
 .step-tick.tick-rejected {
   background: #64748b;
+}
+
+.step-tick.tick-removed {
+  background: #7c3aed;
+}
+
+.step-tick.tick-update {
+  background: #d97706;
 }
 
 .step-tick.tick-current {
